@@ -5,7 +5,7 @@
       "name": "شغّل اللوحة والموقع",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/dashboard/server.js",
+      "program": "${workspaceFolder}/../dashboard/server.js",
       "console": "integratedTerminal",
       "serverReadyAction": { "pattern": "(http://localhost:3000)", "action": "openExternally" }
     }

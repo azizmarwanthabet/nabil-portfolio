@@ -3,50 +3,55 @@
 | المجلد | ايش فيه | الرابط المحلي |
 | --- | --- | --- |
 | `customers` | موقع الزبائن | http://localhost:4000 |
-| `dashboard` | لوحة التحكم والسيرفر | http://localhost:3000 |
+| `../dashboard` (جنب هذا المجلد، مو داخله) | لوحة التحكم والسيرفر | http://localhost:3000 |
 
 ## التشغيل على جهازك
 
 1. ثبّت [Node.js](https://nodejs.org) نسخة 22 LTS أو أحدث.
 2. افتح هذا المجلد كامل في VS Code.
 3. اضغط `F5`، أو اكتب في الـ Terminal: `npm start`
+4. تبغى تشوف الموقع من جوالك؟ اكتب `npm run phone` بدل `npm start`، وافتح الرابط اللي يطلع لك. لازم الجوال على نفس الواي فاي. اللوحة ما تنفتح من الجوال.
 
-## الرفع على النت (مجاني، Cloudflare)
+## شوف الموقع بدون لوحة التحكم
 
-تطلع برابطين منفصلين:
-
-- الموقع: `https://nabil-designer.اسمك.workers.dev`
-- اللوحة: `https://nabil-dashboard.اسمك.workers.dev` وعليها كلمة سر
-
-**أول مرة:**
-
-1. افتح حساب مجاني في [Cloudflare](https://dash.cloudflare.com/sign-up) وأكّد الإيميل.
-2. في الـ Terminal داخل VS Code، اكتب الأوامر هذي واحد ورا الثاني:
+الموقع ملفات ثابتة، ويكفيه أي سيرفر بسيط:
 
 ```bash
-npm install
-npm run login
-npm run deploy
-npm run password
+python -m http.server 4000 --bind 127.0.0.1 --directory customers
 ```
 
-- `login` يفتح المتصفح، اضغط Allow.
-- `deploy` ممكن يسألك أول مرة عن اسم لروابطك (workers.dev subdomain). اكتب اسم إنجليزي قصير، وهو اللي يصير مكان «اسمك». لو سألك عن مخزن KV اختر Create new. وفي الآخر يطبع الرابطين.
-- `password` يطلب كلمة سر اللوحة. اكتب 12 حرف أو أكثر واضغط Enter. الكلمة ما تظهر وأنت تكتبها.
+ثم افتح http://localhost:4000
 
-**بعد كذا:**
+## النشر على GitHub Pages
 
-- المحتوى (أعمال، أقسام، ملخص، تواصل): من اللوحة مباشرة، بدون رفع.
-- الكود: عدّله وارفعه بـ `npm run deploy`. المحتوى المنشور ما يضيع.
-- تغيير كلمة السر: `npm run password`، ويخرج كل اللي داخلين.
+الموقع ينشر من مجلد `customers` بس، بدون سيرفر وبدون Cloudflare. الرابط:
 
-النسخة اللي على جهازك لها محتوى لحالها، واللي على النت لها محتوى لحالها.
+https://azizmarwanthabet.github.io/nabil-portfolio/
 
-## كيف يتصلون
+**أول مرة:** في صفحة المستودع على GitHub افتح Settings ثم Pages، وتحت Source اختر **GitHub Actions**.
 
-**على جهازك:** لما تضغط «انشر» في اللوحة، `dashboard/server.js` يكتب المحتوى في `customers/data/site-data.js` والصور في `customers/data/images`. موقع الزبائن يقرأ من هناك. لذلك خلّي المجلدين جنب بعض.
+**كل تحديث:** أي `push` على فرع `main` ينشر الموقع لحاله:
 
-**على النت:** `dashboard/worker.js` يحفظ المحتوى والصور في مخزن KV، و`customers/worker.js` يقرأه منه.
+```bash
+git add customers
+git commit -m "وصف التعديل"
+git push
+```
+
+تابع النشر من تبويب Actions. الإعداد في `.github/workflows/pages.yml`.
+
+**تعديل المحتوى:** النصوص والأعمال في `customers/data/site-data.js`، والصور في `customers/data/images`. عدّلها ثم ارفعها مثل فوق. لوحة التحكم ما تشتغل على GitHub Pages، والنشر منها على جهازك يغيّر الملفات المحلية بس.
+
+## التصاميم الأصلية
+
+مجلد `Images` فيه 134 تصميم أصلي، وهو على الجهاز بس وما ينرفع على GitHub. **خلّ له نسختين احتياطيتين في مكانين مختلفين.**
+
+`tools/images.py` يصنع منه مقاسات العرض في `customers/assets/works`:
+
+```bash
+python tools/images.py
+python tools/images.py --check
+```
 
 ## وين تعدّل
 
@@ -65,15 +70,4 @@ npm run password
 | `js/end.js` | التواصل |
 | `css/` | التنسيقات |
 
-**لوحة التحكم**
-
-| الملف | ايش فيه |
-| --- | --- |
-| `server.js` | السيرفر على جهازك |
-| `worker.js` | السيرفر على النت: الدخول والنشر |
-| `wrangler.jsonc` | إعدادات الرفع واسم الرابط |
-| `public/app.js` | كل صفحات اللوحة |
-| `public/app.css` | شكل اللوحة |
-| `public/base.js` | نسخة من الأقسام الأصلية ورسوماتها |
-
-لو غيّرت الأقسام الأصلية في `customers/js/data.js`، غيّر `dashboard/public/base.js` مثلها.
+**لوحة التحكم** في مجلد لحالها (`../dashboard`)، وما هي جزء من هذا المستودع ولا من الموقع المنشور. على جهازك تكتب المحتوى في `customers/data`، لذلك خلّي مجلد `dashboard` ومجلد `nabil` جنب بعض، وبنفس الأسماء.
