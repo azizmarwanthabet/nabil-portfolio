@@ -108,7 +108,7 @@ const SHOW = (() => {
       tight = ar() ? 0 : 0.035,
       lh = ar() ? 1.42 : 1.08,
       sw = sub ? wide(sub, `400 ${sf}px`) : 0,
-      bw = wide(tr('افتح المشروع', 'Open project'), '700 17px') + 50,
+      bw = wide(tr('افتح التصميم', 'Open project'), '700 17px') + 50,
       room = under ? T.w : Math.min(T.w, 340),
       mh = under ? 12 + 56 + (sub ? Math.ceil((sw * 1.04) / room) * sf * 1.55 + 12 : 0) + (nw ? 44 : 0) : 0,
       W = under ? T.w : T.w - VW * 0.03 - Math.min(340, Math.max(sw + 2, bw)),
@@ -249,7 +249,7 @@ const SHOW = (() => {
     const t = document.createElement('div');
     t.className = `sh-t sh-t${v}${Wd?.center ? ' sh-tc' : Wd?.stack && !m ? ' sh-tk' : ''}`;
     t.style.cssText = `left:${T.l}px;top:${T.t}px;width:${T.w}px;height:${T.h}px`;
-    t.innerHTML = `<h4><button type="button" data-w="${i}" aria-label="${CASES.esc(tr(...w.n))}">${words.map((x) => `<span class="sh-w"><span>${x}</span></span>`).join(' ')}</button></h4><div class="sh-m"><span class="sh-w"><span>${w.nw ? NB() : ''}${tr(...w.t) ? `<small>${tr(...w.t)}</small>` : ''}<b class="sh-o" aria-hidden="true">${tr('افتح المشروع', 'Open project')}</b></span></span></div>`;
+    t.innerHTML = `<h4><button type="button" data-w="${i}" aria-label="${CASES.esc(tr(...w.n))}">${words.map((x) => `<span class="sh-w"><span>${x}</span></span>`).join(' ')}</button></h4><div class="sh-m"><span class="sh-w"><span>${w.nw ? NB() : ''}${tr(...w.t) ? `<small>${tr(...w.t)}</small>` : ''}<b class="sh-o" aria-hidden="true">${tr('افتح التصميم', 'Open project')}</b></span></span></div>`;
     el.append(sheet, ...Q.map((s) => s.e), t);
     if (!Wd || Wd.under) view.querySelector('.sh-bgs').append(bg);
     else el.prepend(bg);

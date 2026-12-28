@@ -879,6 +879,8 @@
     // مع الفتحة: الافتتاحية بس تنبني عند الضغط، والأعمال تنبني والشاشة مغطاة وساكنة (rest)
     rest = null;
     wait = [];
+    // صفحة فاضية = التمرير صفر أصلاً، فما نجبر المتصفح يحسبها
+    const old = !fl || PG.childElementCount;
     if (fl) PG.style.setProperty('--H', PG.clientHeight + 'px');
     PG.innerHTML = `<div class="pb"><button type="button" id="px"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M10 3.500 15.500 9 10 14.500"/></svg>${tr('كل المهارات', 'All skills')}</button><span dir="ltr">${i + 1} / ${S.length}</span></div>
  <div class="hr${fl ? ' wait' : ''}">${sw ? WORLDS.motif(wd) : `<span class="bn" aria-hidden="true">${i + 1}</span>`}<div class="hx"><h2 id="pt">${nm(i)}</h2><p>${tr(a, e)}</p></div>${art(i)}${sw ? `<button type="button" class="cue">${tr('شوف الأعمال', 'See the work')}<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v13M3.500 10 9 15.500 14.500 10"/></svg></button>` : ''}</div><i class="hold"></i>`;
@@ -887,7 +889,7 @@
  <div class="af">${A.length ? `<div class="ic"><h3>${tr('ماذا يشمل', 'What it covers')}</h3><ul>${(ar() ? A : E).map((q) => `<li>${q}</li>`).join('')}</ul></div>` : ''}
  ${!w.length && ID[i] < 0 ? `<div class="wk nwk"><p>${tr('أعمال هذا القسم تنزل قريب.', 'Work for this section is coming soon.')}</p></div>` : ''}
  <div class="nx"><button type="button" class="${S[n][2][0]}" data-i="${n}"><small>${tr('القسم التالي', 'Next')}</small><b>${nm(n)}</b>${art(n)}</button><button type="button" class="pv2" data-i="${p}">${tr('السابق', 'Previous')}: ${nm(p)}</button></div></div>`;
-    PG.scrollTop = 0;
+    if (old) PG.scrollTop = 0;
     cv = null;
     $('px').onclick = () => shut();
     const more = (gone) => {
@@ -2100,6 +2102,7 @@
       // الكروت الظاهرة بس، ومقاساتها قبل أي تغيير في الصفحة
       side = (mv || []).filter((e) => e.style.visibility != 'hidden').map((e) => [e, e.getBoundingClientRect()]),
       moved = [];
+    lock();
     // the page being left stays under the card while it grows
     let gh = null;
     if (cur >= 0 && !PG.hidden) {
@@ -2147,7 +2150,6 @@
     }
     PG.hidden = false;
     PG.style.visibility = 'hidden';
-    lock();
     fill(i, 1);
     const h = PG.querySelector('.hr .art'),
       hb = h.getBoundingClientRect(),

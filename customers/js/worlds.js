@@ -88,7 +88,7 @@ const WORLDS = (() => {
             g = ((q.a + d * (go - (1 - e) * 150)) * Math.PI) / 180,
             co = Math.cos(g),
             R = q.rad * mix(1.9, 1, e);
-          put(q, Math.sin(g) * R, q.y + (1 - e) * c.H * (0.5 + q.r * 0.12), { free: true, z: (co - 1) * R, ry: (g * 180) / Math.PI, zi: Math.round(co * 50) + 60, on: e > 0 });
+          put(q, Math.sin(g) * R, q.y + (1 - e) * c.H * (0.5 + q.r * 0.12), { free: true, z: (co - 1) * R, ry: (g * 180) / Math.PI, zi: Math.round(co * 8) + 20, on: e > 0 });
         }
       },
     },
