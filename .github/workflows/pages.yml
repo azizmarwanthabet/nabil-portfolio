@@ -1,0 +1,46 @@
+# Publishes the customers folder, and nothing else, to GitHub Pages:
+# https://azizmarwanthabet.github.io/nabil-portfolio/
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a running one is allowed to finish
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Get the website files
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: customers
+
+      # Only in this temporary copy: the site is static and does not use these
+      - name: Leave out the old Cloudflare files
+        run: rm -f customers/worker.js customers/wrangler.jsonc
+
+      - name: Set up Pages
+        uses: actions/configure-pages@v6
+
+      - name: Pack the customers folder
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: customers
+
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5
