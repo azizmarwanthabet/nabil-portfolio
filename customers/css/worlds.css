@@ -1,0 +1,617 @@
+/* «لكل حرفة عالمها»: افتتاحية كل قسم ومسرحه. المنطق في js/worlds.js */
+/* ===== الافتتاحية: شاشة كاملة ثابتة، والمشروع الأول يدخل فوقها ===== */
+#pg.shw,
+.ugh.shw {
+  --H: 100vh;
+}
+.shw .pb {
+  margin-bottom: calc(-74px - env(safe-area-inset-top, 0px));
+}
+.shw .hr {
+  position: sticky;
+  top: 0;
+  height: var(--H);
+  max-width: none;
+  overflow: hidden;
+  padding: 96px var(--g) 104px;
+  grid-template-columns: 1.15fr 1fr;
+}
+.shw .wk {
+  position: relative;
+  margin-top: calc(var(--H) * -1);
+}
+.shw .hr :is(.mo, .art, .hx) {
+  will-change: transform;
+}
+.mo {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.shw .hr .art {
+  max-height: 58vh;
+}
+:is(#pg, .ugh) .cue {
+  position: absolute;
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 24px;
+  border-radius: 18px;
+  background: var(--c);
+  color: var(--b);
+  font-weight: 600;
+}
+.cue svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* الفهرس وما بعده صفحة تصعد فوق آخر مشهد */
+.shw .sh-ix,
+.shw .wk:not(:has(.sh-ix)) + .af {
+  position: relative;
+  z-index: 3;
+  margin-top: calc(var(--H) * -1);
+  background: var(--b);
+}
+.shw .af {
+  position: relative;
+  z-index: 3;
+  background: var(--b);
+}
+.shw .wk:not(:has(.sh-ix)) + .af {
+  padding-top: clamp(30px, 5vw, 80px);
+}
+.shw .af .ic {
+  margin-top: 0;
+  padding-top: clamp(36px, 6vw, 90px);
+}
+
+/* توزيع خاص لكل افتتاحية */
+/* الاسم تحت بعرض الشاشة والرسمة في الوسط */
+:is(.i-drum, .i-orbit, .i-photo) .hr {
+  display: block;
+}
+:is(.i-drum, .i-orbit, .i-photo) .hr .art {
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  width: auto;
+  height: 50%;
+  translate: -50% 0;
+}
+:is(.i-drum, .i-orbit, .i-photo) .hx {
+  position: absolute;
+  inset: auto var(--g) 108px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 5vw;
+}
+:is(.i-drum, .i-orbit, .i-photo) .hr p {
+  margin: 0 0 1vw;
+}
+:is(.i-drum, .i-orbit, .i-photo) .hr h2 {
+  flex: none;
+  max-width: 62%;
+}
+.i-drum .hr h2 {
+  font-size: clamp(56px, 11.5vw, 190px);
+}
+.i-photo .hx {
+  flex-direction: row-reverse;
+}
+/* في الوسط */
+:is(.i-light, .i-cinema, .i-fold, .i-depth) .hr {
+  grid-template-columns: 1fr;
+  place-content: center;
+  justify-items: center;
+  gap: 2.4vh;
+  text-align: center;
+}
+:is(.i-light, .i-cinema, .i-fold, .i-depth) .hr .art {
+  order: -1;
+  width: auto;
+  height: 34vh;
+}
+:is(.i-light, .i-cinema, .i-fold, .i-depth) .hr p {
+  margin-inline: auto;
+}
+.i-cinema .hr h2 {
+  font-size: clamp(48px, 10.5vw, 176px);
+  line-height: 1.2;
+}
+.i-cinema .hr .art {
+  height: 27vh;
+}
+.i-cinema .cue {
+  bottom: 20px;
+  background: #f1f1f1;
+  color: #111;
+}
+.i-cinema .pb button {
+  background: #f1f1f1 !important;
+  color: #111 !important;
+}
+.i-cinema .pb {
+  color: #f1f1f1 !important;
+}
+.i-fold .hr {
+  align-content: end;
+  padding-bottom: 15vh;
+}
+.i-fold .hr .art {
+  height: 38vh;
+}
+/* الاسم فوق والرسمة تحت بالطرف */
+:is(.i-swatch, .i-chart, .i-draft) .hr {
+  display: block;
+}
+:is(.i-swatch, .i-chart, .i-draft) .hr .art {
+  position: absolute;
+  inset-inline-end: var(--g);
+  bottom: 96px;
+  width: min(46%, 82vh);
+}
+.i-swatch .hr h2 {
+  font-size: clamp(56px, 10.4vw, 172px);
+  line-height: 1.16;
+}
+.i-swatch .hr h2,
+.i-chart .hr h2 {
+  max-width: 9em;
+}
+.i-chart .hr h2 {
+  font-size: clamp(54px, 11vw, 180px);
+}
+.i-chart .hr .art {
+  bottom: 40px;
+  width: min(40%, 64vh);
+}
+.i-draft .hr .hx {
+  position: absolute;
+  inset-inline-start: var(--g);
+  bottom: 104px;
+  max-width: 48%;
+}
+.i-draft .hr .art {
+  bottom: auto;
+  top: 14%;
+  width: min(48%, 92vh);
+}
+/* الحرف يملأ الشاشة */
+.i-type .hr {
+  display: block;
+}
+.i-type .hr h2 {
+  font-size: clamp(60px, 17.5vw, 300px);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+[dir='ltr'].i-type .hr h2 {
+  font-size: clamp(56px, 15.4vw, 270px);
+}
+.i-type .hr .hx {
+  position: absolute;
+  inset: auto var(--g) 92px;
+}
+.i-type .hr .art {
+  position: absolute;
+  top: 88px;
+  inset-inline-end: var(--g);
+  width: min(38%, 54vh);
+}
+/* الرسمة أول والاسم بعدها */
+:is(.i-feed, .i-slats) .hr {
+  grid-template-columns: 1fr 1.2fr;
+}
+:is(.i-feed, .i-slats) .hr .art {
+  order: -1;
+}
+.i-feed .hr .art {
+  max-height: none;
+  height: 74vh;
+}
+.i-slats .hr {
+  align-items: end;
+}
+.i-slats .hr .art {
+  max-height: none;
+  height: 78vh;
+  margin-bottom: -104px;
+}
+/* الخط الزمني */
+.i-time .hr {
+  align-items: start;
+}
+.i-time .hr h2 {
+  font-size: clamp(48px, 8.2vw, 136px);
+  line-height: 1.2;
+}
+
+/* ===== المسرح ===== */
+.sh-s > .sh-bg {
+  z-index: 0;
+  overflow: hidden;
+}
+:is(.w-draft, .w-type) .cz-p {
+  box-shadow: none;
+}
+.sh-bg > i,
+.wd-v,
+.wd-h,
+.wd-node,
+.wd-ring,
+.wd-spot,
+.wd-flap,
+.wd-pock,
+.wd-orb,
+.wd-play {
+  position: absolute;
+  pointer-events: none;
+}
+.w-swatch .sh-bg,
+.w-cinema .sh-bg,
+.w-fold .sh-bg,
+.w-chart .sh-bg,
+.w-slats .sh-bg {
+  background: none;
+}
+.wd-bar {
+  top: 0;
+  bottom: 0;
+  will-change: transform;
+}
+.w-swatch .wd-bar,
+.w-chart .wd-bar {
+  transform-origin: 50% 100%;
+}
+.w-slats .wd-bar {
+  transform-origin: 0 50%;
+}
+[dir='rtl'] .w-slats .wd-bar {
+  transform-origin: 100% 50%;
+}
+/* طاولة الرسم */
+.wd-v,
+.wd-h {
+  z-index: 3;
+  background: var(--ci);
+  opacity: 0.42;
+  will-change: transform;
+}
+.wd-v {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+}
+.wd-h {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+}
+.wd-node {
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border: 2px solid var(--ci);
+  background: var(--cb);
+}
+/* الضوء */
+.wd-ring {
+  left: 50%;
+  top: 50%;
+  width: 78vh;
+  height: 78vh;
+  margin: -39vh;
+  border-radius: 50%;
+  border: 1.5px solid var(--ci);
+  opacity: 0.16;
+  will-change: transform;
+}
+/* السينما */
+.wd-cur {
+  top: 0;
+  bottom: 0;
+  width: 50.1%;
+  background: var(--cb);
+  will-change: transform;
+}
+.wd-spot {
+  left: 50%;
+  top: -4%;
+  width: 92vh;
+  height: 84%;
+  margin-left: -46vh;
+  background: linear-gradient(rgb(255 255 255/0.2), rgb(255 255 255/0));
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+}
+:is(.w-cinema, .w-orbit) .cz-p::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--sh, 0);
+}
+/* الظرف */
+.wd-door {
+  top: 0;
+  bottom: 0;
+  width: 50.1%;
+  background: var(--cb);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.wd-flap,
+.wd-pock {
+  left: 0;
+  right: 0;
+  height: 62%;
+  background: color-mix(in srgb, var(--cb) 90%, var(--ci));
+  will-change: transform;
+}
+.wd-flap {
+  z-index: 0;
+  top: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.wd-pock {
+  z-index: 7;
+  bottom: 0;
+  background: color-mix(in srgb, var(--cb) 84%, var(--ci));
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+}
+/* النوافذ */
+.w-depth .cz-p {
+  box-shadow: 0 -10px 60px -12px rgb(0 0 0/0.5);
+}
+/* العلبة */
+.w-box {
+  backface-visibility: hidden;
+}
+.w-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: #000;
+  opacity: var(--sh, 0);
+  pointer-events: none;
+}
+.w-box .sh-p::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border: 1.5px dashed var(--ci);
+  opacity: 0.4;
+}
+.w-box .cz-p {
+  box-shadow: none;
+}
+/* الشرائح */
+.wd-slats {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.wd-slats > div {
+  position: absolute;
+  top: 0;
+  transform-style: preserve-3d;
+}
+.wd-slats span {
+  position: absolute;
+  inset: 0 -0.4px;
+  overflow: hidden;
+  background: var(--cb);
+  backface-visibility: hidden;
+}
+.wd-slats img {
+  position: absolute;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+}
+.w-slats .cz-p {
+  box-shadow: none;
+}
+/* الصور المطبوعة: إطار أبيض مثل الورق */
+.w-photo .cz-p {
+  overflow: visible;
+  box-shadow: 0 0 0 clamp(7px, 0.8vw, 13px) #fdfdfd, 0 26px 44px -10px rgb(0 0 0/0.55);
+}
+/* المدار */
+.wd-orb {
+  left: 50%;
+  top: 50%;
+  width: 96vw;
+  height: 96vw;
+  margin: -48vw;
+  border-radius: 50%;
+  border: 2px solid var(--ci);
+  opacity: 0.22;
+}
+/* المؤشر الزمني */
+.wd-play {
+  z-index: 8;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  background: #111;
+}
+.wd-play::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -13px;
+  width: 30px;
+  height: 34px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
+}
+.w-time .cz-p {
+  box-shadow: none;
+}
+/* العنوان في الوسط */
+.sh-tc {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.sh-tc h4 {
+  flex: none;
+}
+:is(#pg, .ugh) .sh-tc button {
+  text-align: center;
+}
+.sh-tc .sh-m {
+  max-width: none;
+  text-align: center;
+}
+.sh-tc .sh-m .sh-w > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.sh-tc .sh-m :is(small, .nwb) {
+  margin: 0;
+}
+.sh-tc .sh-o {
+  min-height: 46px;
+}
+/* غطاء الانتقال للمشروع التالي */
+.cs-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--cb);
+}
+@media (max-width: 760px) {
+  .shw .hr,
+  .shw .hr {
+    grid-template-columns: 1fr;
+    align-content: center;
+    padding: 84px var(--g) 108px;
+  }
+  .shw .hr .art {
+    order: -1;
+    width: auto;
+    height: 30vh;
+    max-height: none;
+    margin: 0 auto;
+  }
+  .shw.shw .hr h2 {
+    font-size: clamp(44px, 14.5vw, 76px);
+    max-width: none;
+  }
+  .shw.i-type .hr h2 {
+    font-size: 19.5vw;
+  }
+  [dir='ltr'].shw.i-type .hr h2 {
+    font-size: 16vw;
+  }
+  :is(.i-drum, .i-orbit, .i-photo) .hx {
+    display: block;
+  }
+  :is(.i-drum, .i-orbit, .i-photo) .hr p {
+    margin-top: 10px;
+  }
+  :is(.i-drum, .i-orbit, .i-photo) .hr .art {
+    top: 13%;
+    height: 34vh;
+  }
+  :is(.i-swatch, .i-chart, .i-draft, .i-type) .hr .art {
+    inset-inline-end: 50%;
+    translate: 50% 0;
+  }
+  [dir='rtl']:is(.i-swatch, .i-chart, .i-draft, .i-type) .hr .art {
+    translate: -50% 0;
+  }
+  .i-draft .hr .hx {
+    max-width: none;
+    inset-inline: var(--g);
+  }
+  .i-slats .hr .art {
+    height: 44vh;
+    margin-bottom: 0;
+  }
+  .i-feed .hr .art {
+    height: 40vh;
+  }
+  .sh-tc {
+    justify-content: flex-start;
+  }
+  .sh-tc .sh-m .sh-w > span {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+.sh-n {
+  transition: opacity 0.6s;
+}
+.sh-pre .sh-n {
+  opacity: 0;
+  pointer-events: none;
+}
+.sh-tk {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.sh-tk h4 {
+  flex: none;
+}
+@media (max-width: 760px) {
+  .shw .hr .art {
+    justify-self: center;
+    margin: 0;
+  }
+  :is(.i-swatch, .i-chart, .i-draft, .i-type).shw .hr {
+    align-content: start;
+  }
+  .shw.i-type .hr h2 {
+    font-size: 17.4vw;
+  }
+  /* العنوان فوق الخلاصة المتحركة: أرضية من لون المشروع نفسه */
+  .w-feed .sh-t::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -90px -20px -60px;
+    background: linear-gradient(transparent, var(--cb) 84px);
+  }
+  .w-feed .sh-p {
+    z-index: 0;
+  }
+}
+/* الزر ما يورث تباعد الحروف من نفسه، وحساب مقاس العنوان يعتمد عليه */
+:is(#pg, .ugh) .sh-t h4 button {
+  letter-spacing: inherit;
+}
+/* الصفحة القديمة طبقة وحدة تحت الكرت اللي يكبر، حتى ما تطلع أجزاء منها فوقه */
+.ugh {
+  isolation: isolate;
+}

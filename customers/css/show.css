@@ -1,0 +1,430 @@
+/* «الكتاب يصحى»: العرض اللي يحركه التمرير (show.js) */
+.wk:has(.sh) {
+  max-width: none;
+  padding: 0;
+}
+.wk > .sh,
+.wk > .sh-ix {
+  columns: auto;
+}
+.sh {
+  position: relative;
+}
+.sh-v {
+  --cb: #1d1e23;
+  --ci: #fff;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  color: var(--ci);
+}
+.sh-bgs,
+.sh-ss,
+.sh-s,
+.sh-bg {
+  position: absolute;
+  inset: 0;
+}
+.sh-bgs {
+  isolation: isolate;
+}
+.sh-bg {
+  --cb: #1d1e23;
+  background: var(--cb);
+}
+.sh-s {
+  contain: strict;
+  --cb: #1d1e23;
+  --ci: #fff;
+  color: var(--ci);
+  perspective: 1500px;
+  cursor: pointer;
+}
+.sh-pg,
+.sh-p {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+.sh-pg {
+  backface-visibility: hidden;
+  will-change: transform;
+}
+.sh-pg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+}
+/* مكان التصميم على الورقة بعد ما ارتفع عنها */
+.sh-pg i {
+  position: absolute;
+  display: none;
+  background: #1b1b1d;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255/0.22);
+}
+.sh-up .sh-pg i {
+  display: block;
+}
+.sh-p {
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+.sh-p .cz-p {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  box-shadow: 0 26px 60px -22px rgb(0 0 0/0.6);
+}
+.cz-w {
+  background: color-mix(in srgb, var(--ci) 9%, var(--cb));
+}
+.sh-h {
+  width: 100%;
+  height: 100%;
+}
+/* الشعارات: وجهين، ملون وأسود */
+.sh-f {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(.65,0,.15,1);
+}
+.sh-f.on {
+  transform: rotateY(180deg);
+}
+.sh-f .cz-p {
+  position: absolute;
+  inset: 0;
+  border-radius: 21%;
+  background: #fff;
+  backface-visibility: hidden;
+  box-shadow: none;
+}
+.sh-f .cz-p + .cz-p {
+  transform: rotateY(180deg);
+}
+/* ===== العنوان ===== */
+.sh-t {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3vw;
+}
+.sh-t h4 {
+  flex: 1;
+  margin: 0;
+  font-weight: 900;
+  line-height: 1.3;
+}
+[dir='ltr'] .sh-t h4 {
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.sh-t1 {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.sh-t1 h4 {
+  flex: none;
+}
+:is(#pg, .ugh) .sh-t button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: start;
+}
+.sh-w,
+.cs-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  /* الهمزة فوق ونقط الياء تحت لازم تبان كاملة */
+  padding: 0.24em 0.08em 0.36em;
+  margin: -0.24em -0.08em -0.36em;
+}
+.sh-w > span,
+.cs-w > span {
+  display: inline-block;
+  transform-origin: 0 100%;
+}
+.sh-m {
+  flex: none;
+  max-width: 340px;
+}
+.sh-m .sh-w {
+  display: block;
+  margin: 0;
+  padding: 0 0 4px;
+}
+.sh-m .sh-w > span {
+  display: block;
+}
+.sh-m small {
+  display: block;
+  margin-bottom: 12px;
+  font-size: clamp(16px, 1.3vw, 21px);
+  line-height: 1.55;
+}
+.sh-m .nwb {
+  position: static;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+.sh-m .nwb > span {
+  display: inline;
+}
+.sh-o {
+  display: inline-grid;
+  place-items: center;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 16px;
+  background: var(--ci);
+  color: var(--cb);
+  font-size: 17px;
+  font-weight: 700;
+}
+/* ===== التنقل بين المشاريع ===== */
+.sh-n {
+  position: absolute;
+  z-index: 40;
+  top: 50%;
+  inset-inline-end: 6px;
+  display: grid;
+  translate: 0 -50%;
+}
+:is(#pg, .ugh) .sh-n button {
+  position: relative;
+  display: grid;
+  place-items: center end;
+  width: 34px;
+  height: 26px;
+  padding: 0 6px;
+}
+.sh-n i {
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ci);
+  opacity: 0.55;
+  transform: scaleX(0.5);
+  transform-origin: 100% 50%;
+  transition: transform 0.35s var(--e);
+}
+[dir='rtl'] .sh-n i {
+  transform-origin: 0 50%;
+}
+.sh-n [aria-current] i {
+  transform: none;
+  opacity: 1;
+}
+.sh-n span {
+  position: absolute;
+  inset-inline-end: 38px;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: #111113;
+  color: #f1f1f1;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.7;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.sh-n button:is(:hover, :focus-visible) span {
+  visibility: visible;
+}
+/* ===== الفهرس ===== */
+.sh-ix {
+  position: relative;
+  padding: clamp(56px, 8vw, 130px) 0 0;
+}
+.sh-ix > h3,
+.sh-ix > h4 {
+  padding: 0 var(--g);
+}
+.sh-ix > h4 {
+  margin: 36px 0 10px;
+  font-size: clamp(18px, 1.5vw, 23px);
+  font-weight: 600;
+}
+.sh-ix li {
+  border-top: 1px solid var(--l);
+}
+.sh-ix ul:last-of-type li:last-child {
+  border-bottom: 1px solid var(--l);
+}
+:is(#pg, .ugh) .sh-ix button {
+  --cb: #1d1e23;
+  --ci: #fff;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  min-height: clamp(76px, 7vw, 116px);
+  padding: 8px var(--g);
+  text-align: start;
+  isolation: isolate;
+  transition: color 0.2s;
+}
+.sh-ix button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--cb);
+  clip-path: polygon(0 100%, 100% 0, 100% 0, 0 100%);
+  transition: clip-path 0.5s cubic-bezier(.65,0,.15,1);
+}
+.sh-in {
+  transition: transform 0.5s var(--e);
+  flex: 1;
+  font-size: clamp(28px, 4.2vw, 72px);
+  font-weight: 900;
+  line-height: 1.3;
+}
+[dir='ltr'] .sh-in {
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.sh-ix small {
+  flex: none;
+  max-width: 32%;
+  font-size: clamp(15px, 1.2vw, 19px);
+}
+.sh-th {
+  display: none;
+}
+.sh-pv {
+  position: fixed;
+  z-index: 60;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transition: translate 0.5s cubic-bezier(.2,.8,.2,1);
+}
+.sh-pv i {
+  position: absolute;
+  z-index: calc(5 - var(--k));
+  transform: translate(-50%, -50%) scale(0) rotate(-30deg);
+}
+.sh-pv.on i {
+  transform: translate(calc(-50% + var(--k) * 64px - 64px), calc(-50% + var(--k) * -34px + 34px)) rotate(calc(var(--k) * 8deg - 8deg));
+  transition: transform 0.55s cubic-bezier(.2,.8,.2,1) calc(var(--k) * 50ms);
+}
+.sh-pv .cz-p {
+  box-shadow: 0 24px 54px -14px rgb(0 0 0/0.6);
+}
+@media (hover: hover) {
+  :is(#pg, .ugh) .sh-ix button:is(:hover, :focus-visible) {
+    color: var(--ci);
+  }
+  .sh-ix button:is(:hover, :focus-visible) .sh-in {
+    transform: translateX(28px);
+  }
+  [dir='rtl'] .sh-ix button:is(:hover, :focus-visible) .sh-in {
+    transform: translateX(-28px);
+  }
+  .sh-ix button:is(:hover, :focus-visible)::before {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+/* ===== داخل المشروع ===== */
+.cs-in {
+  overflow-x: clip;
+}
+.cs-z {
+  perspective: 1800px;
+  overflow: hidden;
+}
+.cs-zo {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    #cs:not(.cs-in) .cs-r {
+      transform-origin: 50% 0;
+      animation: csr linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes csr {
+  from {
+    transform: perspective(1400px) rotateX(-38deg) translateY(60px);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (max-width: 760px) {
+  .sh-t {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .sh-t h4 {
+    flex: none;
+  }
+  .sh-m {
+    max-width: none;
+  }
+  .sh-m small {
+    margin-bottom: 8px;
+  }
+  .sh-n {
+    display: none;
+  }
+  .sh-ix small {
+    display: none;
+  }
+  .sh-th {
+    display: block;
+    flex: none;
+    width: 84px;
+  }
+  .sh-in {
+    font-size: 25px;
+  }
+}
+/* شريط القسم فوق العرض: بدون خلفية */
+#pg:has(.sh-top) .pb {
+  background: none;
+  color: var(--shi, #fff);
+}
+#pg:has(.sh-top) .pb::before,
+#pg:has(.sh-top) .pb::after {
+  display: none;
+}
+/* ===== السرعة ===== */
+/* مساحة مؤقتة وقت الفتحة، حتى ما يتغير عرض الصفحة لما تنزل الأعمال */
+.hold {
+  display: block;
+  height: 200vh;
+}
+/* القوائم البعيدة ما تنحسب ولا تنرسم إلا لما يقرب منها الزائر */
+.sh-ix ul {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+/* ظل أصغر على الشاشات الصغيرة: نفس الشكل بمساحة رسم أقل */
+@media (max-width: 760px) {
+  .sh-h .cz-p {
+    box-shadow: 0 16px 32px -14px rgb(0 0 0/0.6);
+  }
+}

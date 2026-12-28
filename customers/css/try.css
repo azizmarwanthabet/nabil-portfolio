@@ -1,0 +1,90 @@
+/* ===== التجربة: ورق المهارات ===== */
+#skills {
+  overflow: clip;
+}
+#sk.deck {
+  display: block;
+  position: relative;
+  height: min(118vw, 470px);
+  max-width: 340px;
+  width: 80%;
+  margin: 24px auto 0;
+}
+#sk.deck li {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    translate 0.45s var(--e),
+    rotate 0.45s var(--e),
+    scale 0.45s var(--e);
+}
+#sk.deck.snap li,
+#sk.deck li.held {
+  transition: none;
+}
+#sk.deck li h3 {
+  font-size: 29px;
+  font-weight: 800;
+}
+#sk.deck li > svg:not(.go3) {
+  height: auto;
+  width: 100%;
+  position: absolute;
+  inset: 21% 0 auto;
+  padding: 0 24px;
+}
+#dkb {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 64px;
+  direction: rtl;
+}
+[lang='en'] #dkb {
+  direction: ltr;
+}
+[lang='en'] #dkb svg {
+  transform: scaleX(-1);
+}
+#dkb button {
+  min-width: 56px;
+  height: 56px;
+  padding: 0 22px;
+  border-radius: 17px;
+  background: #141518;
+  color: #f1f1f1;
+  font-weight: 600;
+  font-size: 16px;
+}
+#dkb #dkp,
+#dkb #dkx {
+  padding: 0 16px;
+}
+#dkb svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#dkn {
+  min-width: 74px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 18px;
+  direction: ltr;
+}
+#dkb.all #dkp,
+#dkb.all #dkx,
+#dkb.all #dkn {
+  display: none;
+}

@@ -1,0 +1,8 @@
+node_modules
+.wrangler
+.dev.vars
+.DS_Store
+*.tmp
+# Original designs (134 files, 539 MB): kept on this computer only.
+# The leading / matters: without it customers/data/images would be ignored too.
+/Images/

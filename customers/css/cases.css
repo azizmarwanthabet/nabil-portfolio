@@ -1,0 +1,727 @@
+/* عرض أعمال نبيل: مسرح لكل مشروع بلونه، وصفحة كاملة له. اللون يجي من الشغل نفسه، والموقع يبقى أسود وفضي */
+.wk:has(.cz-all) {
+  max-width: none;
+  padding: 0;
+}
+.wk > .cz-all {
+  columns: auto;
+}
+.cz-all > h3 {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 0 var(--g) 20px;
+}
+.cz-all > .cz-g {
+  padding-top: clamp(20px, 3vw, 44px);
+  font-size: clamp(20px, 1.9vw, 28px);
+  font-weight: 600;
+}
+.cz-all > .cz-row ~ .cz-g {
+  padding-top: clamp(56px, 8vw, 120px);
+}
+/* ===== قطعة واحدة مقصوصة من صفحتها ===== */
+.cz-p {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--ar);
+  flex: none;
+}
+.cz-p > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+}
+/* ===== المسرح ===== */
+.cz-row {
+  margin-bottom: clamp(12px, 1.4vw, 22px);
+}
+.cz-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(12px, 1.4vw, 22px);
+  padding: 0 clamp(12px, 1.4vw, 22px);
+}
+.cz {
+  --cb: #1d1e23;
+  --ci: #fff;
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  background: var(--cb);
+  color: var(--ci);
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+.cz-st {
+  position: relative;
+  flex: 1;
+}
+.cz-tx {
+  position: relative;
+  z-index: 2;
+}
+.cz-tx h4 {
+  margin: 0;
+  font-size: clamp(30px, 3vw, 52px);
+  font-weight: 900;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+[dir='ltr'] .cz-tx h4 {
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+:is(#pg, .ugh) .cz-tx h4 button {
+  text-align: start;
+  padding: 0;
+}
+.cz-tx p {
+  margin: 8px 0 0;
+  font-size: clamp(16px, 1.25vw, 20px);
+  line-height: 1.6;
+}
+.cz-tx .nwb {
+  position: static;
+  display: inline-block;
+  margin-bottom: 14px;
+  background: var(--ci);
+  color: var(--cb);
+}
+.cz-half {
+  flex-direction: column;
+  height: clamp(480px, 47vw, 760px);
+  border-radius: clamp(18px, 1.8vw, 28px);
+}
+.cz-half .cz-tx {
+  padding: 18px clamp(18px, 2vw, 34px) clamp(20px, 2vw, 32px);
+}
+.cz-full {
+  height: clamp(520px, 50vw, 860px);
+}
+.cz-full > .cz-tx {
+  align-self: flex-end;
+  width: 34%;
+  padding: clamp(24px, 4vw, 70px) var(--g);
+}
+.cz-full.cz-flip {
+  flex-direction: row-reverse;
+}
+.cz-full .cz-tx h4 {
+  font-size: clamp(36px, 4.4vw, 76px);
+}
+.cz-full > .cz-st {
+  order: -1;
+}
+/* الاسم تحت المسرح */
+.cz-full.cz-low {
+  flex-direction: column;
+  height: auto;
+}
+.cz-low > .cz-tx {
+  align-self: stretch;
+  width: auto;
+  padding: clamp(20px, 2.4vw, 40px) var(--g) clamp(28px, 3.4vw, 56px);
+}
+/* غطاء كامل */
+.cz-cov {
+  container-type: size;
+  position: relative;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  overflow: hidden;
+}
+.cz-cov > .cz-p {
+  width: max(100cqw, 100cqh * var(--ar));
+  border-radius: 0 !important;
+  scale: 1.02;
+}
+/* الهوية: اللوحة تملأ المسرح والتطبيقات فوق حافتها */
+.is-board .cz-cov {
+  position: absolute;
+  inset: 0;
+}
+.cz-side {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+}
+.cz-side .cz-p {
+  flex: 1 1 0;
+  box-shadow: 0 18px 44px -14px rgb(0 0 0/0.6);
+}
+.cz-full .cz-side {
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 100%;
+  width: clamp(160px, 15.5vw, 270px);
+  margin-inline-start: clamp(-190px, -11vw, -110px);
+}
+.cz-full.cz-flip .cz-side {
+  inset-inline: auto 100%;
+  margin-inline: 0 clamp(-190px, -11vw, -110px);
+}
+.cz-full .cz-side .cz-p {
+  flex: none;
+}
+.cz-full.is-board > .cz-tx {
+  width: 38%;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-inline-start: clamp(90px, 7.5vw, 130px);
+}
+.cz-full.is-board.cz-flip > .cz-tx {
+  padding-inline: var(--g) clamp(90px, 7.5vw, 130px);
+}
+.cz-half .cz-side {
+  inset-inline: clamp(14px, 1.6vw, 26px);
+  bottom: 0;
+  gap: 10px;
+}
+.cz-half.is-board .cz-cov {
+  bottom: 9%;
+}
+/* السوشيال: أعمدة تنزلق مع التمرير */
+.is-feed > .cz-st {
+  overflow: hidden;
+}
+.cz-cols {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.1vw, 18px);
+  padding-inline: clamp(10px, 1.4vw, 22px);
+}
+.cz-cols > div {
+  flex: 1;
+  display: grid;
+  gap: clamp(10px, 1.1vw, 18px);
+  transform: translateY(calc(var(--s, 0) * var(--d) * 9%));
+  will-change: transform;
+}
+/* المروحة */
+.cz-fan {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+}
+.cz-fan > i {
+  grid-area: 1/1;
+  width: min(100cqw * 1.55 / (var(--n) + 0.9), 72cqh * var(--ar));
+  transform: translateX(calc(var(--k) * 100cqw * 0.82 / (var(--n) + 0.4))) translateY(calc(var(--k) * var(--k) * 2cqh)) rotate(calc(var(--k) * 5deg));
+  transition: transform 0.6s var(--e);
+}
+.cz-fan .cz-p {
+  box-shadow: 0 24px 50px -16px rgb(0 0 0/0.55);
+}
+/* بكرة البوسترات */
+.cz-strip {
+  display: flex;
+  gap: clamp(12px, 1.6vw, 26px);
+  height: 100%;
+  padding: clamp(20px, 3vw, 48px) var(--g) 0;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--g);
+  scrollbar-width: none;
+}
+.cz-strip::-webkit-scrollbar {
+  display: none;
+}
+.cz-strip .cz-p {
+  height: 100%;
+  scroll-snap-align: start;
+}
+.cz-half .cz-strip {
+  align-items: center;
+  padding: 0 clamp(18px, 2vw, 34px);
+}
+.cz-half .cz-strip .cz-p {
+  width: 88%;
+  height: auto;
+}
+.cz-low.is-strip > .cz-st {
+  flex: none;
+  height: clamp(380px, 46vw, 760px);
+}
+/* الوجوه واللوحات جنب بعض بدون فراغ */
+.cz-line {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.cz-line > .cz-cov {
+  flex: 1;
+  transition: flex-grow 0.7s var(--e);
+}
+.cz-low.is-lineup > .cz-st {
+  flex: none;
+  height: clamp(340px, 42vw, 700px);
+}
+/* الصور: صفوف بدون قص */
+.cz-rows {
+  display: grid;
+  gap: clamp(6px, 0.7vw, 12px);
+}
+.cz-rows > div {
+  display: flex;
+  gap: clamp(6px, 0.7vw, 12px);
+}
+.cz-rows .cz-p,
+.cs-r .cz-p {
+  flex: var(--ar) 1 0;
+}
+.cz-low.is-collage > .cz-st {
+  flex: none;
+  padding: clamp(12px, 1.4vw, 22px) clamp(12px, 1.4vw, 22px) 0;
+}
+.cz-half.is-collage > .cz-st {
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  padding: clamp(12px, 1.4vw, 22px) clamp(12px, 1.4vw, 22px) 0;
+}
+/* قطعة أو قطعتين كاملتين */
+.cz-solo,
+.cz-duo {
+  container-type: size;
+  position: absolute;
+  inset: clamp(18px, 3vw, 50px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+}
+.cz-half :is(.cz-solo, .cz-duo) {
+  inset-block-end: 0;
+}
+.cz-solo .cz-p {
+  width: min(100cqw, 100cqh * var(--ar));
+}
+.cz-duo .cz-p {
+  width: min(48cqw, 100cqh * var(--ar));
+}
+/* جدار الشعارات */
+.cz-wall {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: clamp(6px, 0.8vw, 14px);
+}
+.cz-low.is-wall > .cz-st {
+  flex: none;
+  padding: clamp(12px, 2vw, 32px) var(--g) 0;
+}
+.cz.is-wall {
+  background: none;
+  color: inherit;
+}
+.cz-lg {
+  position: relative;
+  display: block;
+  border-radius: 21%;
+  overflow: hidden;
+  background: #fff;
+}
+.cz-lg .cz-p {
+  aspect-ratio: 1;
+}
+.cz-lg .cz-p + .cz-p {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s calc(var(--i) * 45ms);
+}
+.cz-bw .cz-lg .cz-p + .cz-p {
+  opacity: 1;
+}
+.cz-ink {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 18px;
+  padding: 4px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+:is(#pg, .ugh, #cs) .cz-ink button {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 14px;
+  font-weight: 700;
+}
+:is(#pg, .ugh, #cs) .cz-ink button[aria-pressed='true'] {
+  background: #f1f1f1;
+  color: #111113;
+}
+@media (hover: hover) {
+  .cz-half:hover .cz-fan > i {
+    transform: translateX(calc(var(--k) * 100cqw * 0.96 / (var(--n) + 0.4))) translateY(calc(var(--k) * var(--k) * 3cqh)) rotate(calc(var(--k) * 8deg));
+  }
+  .cz-line > .cz-cov:hover {
+    flex-grow: 1.7;
+  }
+}
+/* ===== المشروع كامل ===== */
+#cs {
+  --cb: #1d1e23;
+  --ci: #fff;
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--cb);
+  color: var(--ci);
+}
+#cs[hidden],
+.cs-z[hidden] {
+  display: none;
+}
+#cs button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#cs :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.cs-bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  height: 0;
+}
+#cs .cs-x {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  margin: calc(12px + env(safe-area-inset-top, 0px)) var(--g) 0;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: #111113;
+  color: #f1f1f1;
+  font-weight: 600;
+  box-shadow: 0 0 0 1px rgb(255 255 255/0.22);
+}
+#cs svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cs-hd {
+  display: grid;
+  grid-template-columns: 1fr minmax(220px, 24%);
+  align-items: end;
+  gap: 4vw;
+  max-width: 1600px;
+  margin: auto;
+  padding: clamp(110px, 17vh, 190px) var(--g) clamp(28px, 4vw, 60px);
+}
+.cs-hd h2 {
+  font-weight: 900;
+  font-size: clamp(42px, 7.6vw, 128px);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+[dir='ltr'] .cs-hd h2 {
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.cs-hd p {
+  font-size: clamp(17px, 1.4vw, 22px);
+  font-weight: 500;
+  line-height: 1.6;
+}
+.cs-sw {
+  display: flex;
+  margin-top: 16px;
+}
+.cs-sw i {
+  width: 58px;
+  height: 58px;
+  border: 1.5px solid var(--ci);
+  margin-inline-end: -1.5px;
+}
+.cs-bd {
+  max-width: 1600px;
+  margin: auto;
+  padding: 0 clamp(10px, 1.6vw, 26px);
+  display: grid;
+  gap: clamp(8px, 1vw, 16px);
+}
+.cs-r {
+  display: flex;
+  gap: clamp(8px, 1vw, 16px);
+}
+#cs [data-p] {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.cs-strip .cs-bd,
+.cs-strip .cs-r {
+  gap: clamp(10px, 2.2vw, 36px);
+}
+.cs-strip .cs-bd,
+.cs-solo .cs-bd,
+.cs-duo .cs-bd {
+  max-width: 1280px;
+}
+/* بطاقات الدعوة واقفة بوجهها وظهرها */
+.cs-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(28px, 5vw, 84px) clamp(20px, 5vw, 90px);
+  max-width: 1240px;
+  margin: auto;
+}
+.cs-cards .cs-r {
+  align-items: center;
+  gap: clamp(8px, 1vw, 16px);
+}
+.cs-cards .cz-p {
+  box-shadow: 0 22px 44px -18px rgb(0 0 0/0.5);
+}
+.cs-bd > .cz-wall {
+  gap: clamp(8px, 1vw, 18px);
+}
+.cs-bd > .cz-ink {
+  justify-self: start;
+  margin: 0 0 16px;
+}
+.cs-pg {
+  max-width: 1600px;
+  margin: clamp(56px, 8vw, 120px) auto 0;
+  padding: 0 clamp(10px, 1.6vw, 26px);
+}
+.cs-pg h3 {
+  margin-bottom: 16px;
+  font-size: clamp(18px, 1.6vw, 24px);
+  font-weight: 600;
+}
+.cs-pg > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(46%, 210px), 1fr));
+  gap: clamp(8px, 1vw, 16px);
+}
+.cs-ft {
+  display: grid;
+  justify-items: center;
+  padding: clamp(48px, 7vw, 110px) var(--g);
+}
+.cs-wa {
+  display: grid;
+  place-items: center;
+  min-height: 62px;
+  padding: 0 34px;
+  border-radius: 19px;
+  background: var(--ci);
+  color: var(--cb);
+  font-size: 19px;
+  font-weight: 700;
+}
+#cs .cs-nx {
+  --cb: #1d1e23;
+  --ci: #fff;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  min-height: clamp(230px, 24vw, 380px);
+  padding: clamp(22px, 3vw, 48px) var(--g) calc(clamp(22px, 3vw, 48px) + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  text-align: start;
+  background: var(--cb);
+  color: var(--ci);
+  box-shadow: 0 -1px 0 rgb(128 128 128/0.5);
+}
+.cs-nx small {
+  display: block;
+  font-size: 17px;
+}
+.cs-nx b {
+  display: block;
+  font-weight: 900;
+  font-size: clamp(30px, 4.4vw, 74px);
+  line-height: 1.25;
+}
+.cs-nt {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 0;
+}
+.cs-nt .cz-p {
+  height: clamp(110px, 14vw, 230px);
+}
+/* ===== التكبير ===== */
+.cs-z {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: rgb(8 9 11/0.96);
+  color: #f1f1f1;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cs-zi {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.cs-zi .cz-p {
+  width: min(94vw, 84svh * var(--ar), var(--mx));
+  transition: rotate 0.9s cubic-bezier(.65,0,.15,1);
+}
+.cs-zi .cs-up {
+  rotate: 180deg;
+}
+#cs .cs-z button {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #1d1e23;
+  box-shadow: 0 0 0 1px rgb(255 255 255/0.25);
+}
+.cs-z .cs-zx {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  inset-inline-start: var(--g);
+}
+.cs-z .cs-zp,
+.cs-z .cs-zn {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+.cs-z .cs-zp {
+  inset-inline-start: calc(50% - 58px);
+}
+.cs-z .cs-zn {
+  inset-inline-start: calc(50% + 6px);
+}
+[dir='rtl'] .cs-zp svg,
+[dir='ltr'] .cs-zn svg {
+  transform: scaleX(-1);
+}
+#cs .cs-z .cs-zt {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  inset-inline-end: var(--g);
+  padding: 0 20px;
+  font-weight: 700;
+}
+/* ===== التابلت والجوال ===== */
+@media (max-width: 1000px) {
+  .cz-full:not(.cz-low),
+  .cz-full.cz-flip:not(.cz-low) {
+    flex-direction: column;
+    height: clamp(520px, 92vw, 860px);
+  }
+  .cz-full:not(.cz-low) > .cz-tx,
+  .cz-full.is-board > .cz-tx,
+  .cz-full.is-board.cz-flip > .cz-tx {
+    align-self: stretch;
+    width: auto;
+    padding: 20px var(--g) 30px;
+  }
+  .cz-full .cz-side,
+  .cz-full.cz-flip .cz-side {
+    flex-direction: row;
+    inset: auto var(--g) 0;
+    width: auto;
+    margin: 0;
+    gap: 10px;
+  }
+  .cz-full .cz-side .cz-p {
+    flex: 1 1 0;
+  }
+  .cz-full.is-board .cz-cov {
+    bottom: 8%;
+  }
+}
+@media (max-width: 760px) {
+  .cz-two {
+    grid-template-columns: 1fr;
+  }
+  .cz-half {
+    height: clamp(430px, 116vw, 620px);
+  }
+  .cz-full:not(.cz-low),
+  .cz-full.cz-flip:not(.cz-low) {
+    height: clamp(480px, 132vw, 720px);
+  }
+  .cz-cols > div:nth-child(3) {
+    display: none;
+  }
+  .cz-wall {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .cz-low .cz-line > .cz-cov:nth-child(n + 4),
+  .cz-full .cz-fan > i:is(:first-child, :last-child) {
+    display: none;
+  }
+  .cz-full .cz-fan {
+    --n: 3 !important;
+  }
+  .cz-low.is-strip > .cz-st {
+    height: 104vw;
+  }
+  .cz-low.is-lineup > .cz-st {
+    height: 96vw;
+  }
+  .cz-strip .cz-p {
+    max-width: 84vw;
+    height: auto;
+    max-height: 100%;
+    align-self: center;
+    width: calc(94vw * var(--ar));
+  }
+  .cs-hd {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding-top: 96px;
+  }
+  .cs-sw i {
+    width: 48px;
+    height: 48px;
+  }
+  .cs-cards {
+    grid-template-columns: 1fr;
+  }
+  #cs .cs-nx {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cs-nt {
+    order: -1;
+    height: auto;
+  }
+}

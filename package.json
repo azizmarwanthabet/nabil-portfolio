@@ -1,0 +1,13 @@
+{
+  "name": "nabil-website",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node dashboard/server.js",
+    "login": "wrangler login",
+    "deploy": "wrangler deploy --cwd dashboard && wrangler deploy --cwd customers",
+    "password": "wrangler secret put ADMIN_PASSWORD --cwd dashboard"
+  },
+  "devDependencies": { "wrangler": "^4.60.0" },
+  "engines": { "node": ">=22" }
+}

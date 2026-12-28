@@ -1,0 +1,129 @@
+/* أعمال نبيل داخل صفحة كل مهارة، وعلامة «جديد» */
+.nwb {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  inset-inline-start: 14px;
+  padding: 2px 14px;
+  border-radius: 9px;
+  background: #111113;
+  color: #fff;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.7;
+}
+#sk .k .nwb {
+  background: #f1f1f1;
+  color: #111113;
+}
+.wk > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 26px 18px;
+}
+.wk > ul button {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  text-align: start;
+  color: inherit;
+}
+.wk > ul span {
+  display: block;
+}
+.wk > ul button > span {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  aspect-ratio: 5/4;
+  background: rgb(128 128 128/0.18);
+}
+.wk > ul img {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+  transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wk > ul .nwb span,
+#sk .nwb span {
+  display: inline;
+}
+[lang='ar'] .nwb [data-en],
+[lang='en'] .nwb [data-ar] {
+  display: none !important;
+}
+.wk > ul b {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(19px, 1.7vw, 25px);
+  font-weight: 800;
+  line-height: 1.45;
+}
+.wk > ul small {
+  display: block;
+  font-size: 16px;
+  line-height: 1.6;
+  opacity: 0.8;
+}
+.nwk p {
+  font-size: 19px;
+  padding: 34px 0;
+}
+@media (hover: hover) {
+  .wk > ul button:hover img {
+    scale: 1.04;
+  }
+}
+.sfg img.fit {
+  object-fit: contain;
+  height: 76%;
+  margin-top: 60px;
+}
+@media (min-width: 761px) {
+  .sfg img.fit {
+    position: absolute;
+    width: 58%;
+    height: 86%;
+    margin: 0;
+    top: 7%;
+    inset-inline: auto 2%;
+  }
+}
+#new[hidden] {
+  display: none;
+}
+.fl .ic2 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+/* الصورة الحقيقية تظهر كاملة وبدون تعتيم، والكلام تحتها */
+.sfg img.fit {
+  height: 60%;
+  margin-top: 76px;
+}
+#sv:has(.fit)::after {
+  height: 30%;
+}
+#sv:has(.fit) .sft h2 {
+  font-size: clamp(28px, 4vw, 60px);
+}
+@media (min-width: 761px) {
+  .sfg img.fit {
+    height: 86%;
+    margin: 0;
+  }
+  #sv:has(.fit)::after {
+    height: auto;
+    background: none;
+  }
+}

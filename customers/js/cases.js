@@ -1,0 +1,516 @@
+// عرض أعمال نبيل: كل مشروع مسرح بلونه داخل صفحة القسم، ويفتح كعرض كامل (#cs). أماكن القص والأشكال في looks.js
+const CASES = (() => {
+  const C = $('cs'),
+    RATIO = 2400 / 1697, // نسبة صفحة البورتفوليو
+    SRC = [3508, 2480], // مقاس الصفحات الأصلية، ومنها مقصوصة ملفات assets/works
+    page = (k) => (/^pf(\d{3})-/.exec(k) || [])[1],
+    esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'),
+    phone = () => innerWidth <= 760;
+  // قطعة = تصميم واحد مقصوص من صفحته. الصورة اللي ما لها خريطة تبقى كاملة
+  const AW = {}, // عرض الصور المرفوعة الأصلي
+    AR = {}, // نسب الصور المرفوعة من اللوحة، تنعرف بعد التحميل
+    whole = (im) => ({ im, x: 0, y: 0, w: 1, h: 1, ar: page(im) ? RATIO : AR[im] || 1.25, all: true, free: !page(im) }),
+    pieces = (w) =>
+      w.im.flatMap((im, g) => {
+        const p = page(im),
+          L = p && CUTS['pf' + p];
+        return (L || [null]).map((c, n) => {
+          if (!c) return { ...whole(im), g };
+          const [x, y, W, H] = c.map((v) => v / 1e4),
+            ar = (W / H) * RATIO,
+            // زوايا التصاميم المدوّرة تنقص بنفس استدارتها، حتى ما يظهر لون الصفحة
+            r = SQUARE.has(+p) ? 0 : Math.min(W > 0.55 ? 0.026 : 0.036, Math.max(0.0125, (+p > 41 && +p < 51 ? 0.106 : 0.075) * Math.min(W, H / RATIO)));
+          return { im, g, n, x, y, w: W, h: H, ar, rx: (r / W) * 100, ry: (r / W) * 100 * ar };
+        });
+      }),
+    look = (w) => LOOKS['pf' + page(w.im[0])] || { k: w.im.length > 1 ? 'collage' : 'solo', bg: '' };
+  const pct = (v) => +(v * 100).toFixed(3) + '%',
+    native = (p) => p.free ? AW[p.im] || 9e3 : VEC.has(`pf${page(p.im)}-${p.n}`) ? 9e3 : Math.round((p.x + p.w) * SRC[0]) - Math.round(p.x * SRC[0]),
+    sheet = (im) => `assets/works/pf${page(im)}.webp`,
+    crop = (p) => `width:${pct(1 / p.w)};height:${pct(1 / p.h)};left:${pct(-p.x / p.w)};top:${pct(-p.y / p.h)}`,
+    // كل تصميم له ملفه مقصوص من الأصل بدقته الكاملة، والمتصفح يختار الحجم المناسب للشاشة. لو الملف ناقص ينقص من صفحته
+    // المقاسات الجاهزة لكل تصميم (tools/images.py يصنعها): [العرض، نهاية الاسم، موجود لو التصميم أعرض من كذا]
+    STEPS = [[320, '-320', 400], [640, '-s', 760], [1080, '-1080', 1300], [1600, '-1600', 2000]],
+    steps = (u, n) => [...STEPS.filter((s) => n > s[2]).map((s) => `${u}${s[1]}.webp ${s[0]}w`), `${u}.webp ${n}w`].join(', '),
+    // w: العرض على الشاشة بالبكسل. lazy: ما يتحمل إلا لما يقرب
+    file = (p, w, lazy = !w) => {
+      const z = (w ? `sizes="${Math.ceil(w * 1.06)}px"` : 'sizes="auto, (max-width: 760px) 94vw, 50vw"') + (lazy ? ' loading="lazy"' : '');
+      if (p.free) return `data-free data-pic="${p.im}"${lazy ? ' loading="lazy"' : ''} src="${PIX.get(p.im)}"`;
+      // الصفحة كاملة: النسخة الأكبر هي الأصل بمقاسه الكامل
+      if (p.all) return `data-im="${p.im}" data-c="" srcset="${sheet(p.im).replace('.webp', '-640.webp')} 640w, ${sheet(p.im)} 1200w, ${PIX.get(p.im)} 2400w, assets/works/pf${page(p.im)}-f.webp ${SRC[0]}w" ${z} src="${PIX.get(p.im)}"`;
+      const u = `assets/works/pf${page(p.im)}-${p.n}`,
+        n = native(p);
+      if (VEC.has(`pf${page(p.im)}-${p.n}`)) return `data-im="${p.im}" data-c="${crop(p)}" src="${u}.svg"`;
+      return `data-im="${p.im}" data-c="${crop(p)}" ${n > 400 ? `srcset="${steps(u, n)}" ` : ''}${z} src="${u}.webp"`;
+    },
+    pc = (p, tag = 'span', at = '', w = 0, lazy) =>
+      `<${tag} class="cz-p"${at} data-k="${p.im}:${p.all ? 'a' : p.n}" style="--ar:${p.ar.toFixed(4)}${p.rx ? `;border-radius:${p.rx.toFixed(2)}%/${p.ry.toFixed(2)}%` : ''}"><img ${file(p, w, lazy)} decoding="async" alt="" draggable="false"></${tag}>`;
+  // لون الكلام فوق لون المشروع: الأوضح من الأبيض والأسود
+  const lum = (h) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    },
+    paint = (bg) => (bg ? `--cb:${bg};--ci:${lum(bg) > 0.2 ? '#111113' : '#fff'}` : '');
+  // صفوف متساوية الارتفاع بدون أي قص، وبدون قطعة وحيدة في الأخير
+  const rows = (P, T) => {
+    const sum = P.reduce((a, p) => a + p.ar, 0),
+      n = Math.min(P.length, Math.max(1, Math.round(sum / T))),
+      out = [];
+    let i = 0,
+      left = sum;
+    for (let r = 0; r < n; r++) {
+      const goal = left / (n - r),
+        row = [];
+      let s = 0;
+      while (i < P.length && P.length - i > n - r - 1 && (!row.length || r == n - 1 || s + P[i].ar / 2 <= goal)) {
+        s += P[i].ar;
+        row.push(P[i++]);
+      }
+      left -= s;
+      out.push(row);
+    }
+    return out;
+  };
+  const wall = (w) => {
+    const P = pieces(w),
+      a = P.filter((p) => !p.g),
+      b = P.filter((p) => p.g == 1),
+      two = a.length == b.length;
+    return `<div class="cz-wall">${a.map((p, i) => `<span class="cz-lg" style="--i:${i % 10}">${pc(p)}${two ? pc(b[i]) : ''}</span>`).join('')}</div>`;
+  };
+  const inks = `<div class="cz-ink" role="group"><button type="button" data-ink="0" aria-pressed="true">${'%c'}</button><button type="button" data-ink="1" aria-pressed="false">${'%b'}</button></div>`,
+    inkBar = () => inks.replace('%c', tr('بالألوان', 'In color')).replace('%b', tr('بالأسود', 'In black'));
+  // ===== تكوين المسرح لكل نوع =====
+  const stage = (w, full) => {
+    const o = look(w),
+      all = pieces(w),
+      P = o.s ? o.s.map((i) => all[i]).filter(Boolean) : all,
+      take = (n) => P.slice(0, n);
+    switch (o.k) {
+      case 'wall':
+        return wall(w);
+      case 'board':
+        return `<div class="cz-cov">${pc(P[0])}</div><div class="cz-side">${P.slice(1, 4).map((p) => pc(p)).join('')}</div>`;
+      case 'feed': {
+        const n = full ? 3 : 2,
+          c = Array.from({ length: n }, () => []);
+        for (let i = 0; i < n * 3; i++) c[i % n].push(P[(i + ((i / n) | 0) * (P.length % n ? 0 : 1)) % P.length]);
+        return `<div class="cz-cols">${c.map((l, i) => `<div style="--d:${i % 2 ? -1 : 1}">${l.map((p) => pc(p)).join('')}</div>`).join('')}</div>`;
+      }
+      case 'fan': {
+        const F = take(full ? 5 : 3),
+          m = (F.length - 1) / 2;
+        // نص القائمة أول قطعة فوق الكل
+        return `<div class="cz-fan" style="--n:${F.length}">${F.map((p, i) => `<i style="--k:${i - m};--ar:${p.ar.toFixed(3)};z-index:${9 - Math.abs(i - m) * 2}">${pc(p)}</i>`).join('')}</div>`;
+      }
+      case 'strip':
+        return `<div class="cz-strip" tabindex="-1">${P.map((p) => pc(p)).join('')}</div>`;
+      case 'lineup':
+        return `<div class="cz-line">${take(full ? 5 : 3).map((p) => `<div class="cz-cov">${pc(p)}</div>`).join('')}</div>`;
+      case 'duo':
+        return `<div class="cz-duo">${take(2).map((p) => pc(p)).join('')}</div>`;
+      case 'solo':
+        return `<div class="cz-solo">${pc(P[0])}</div>`;
+      default:
+        return `<div class="cz-rows">${rows(P, Math.sqrt(P.reduce((a, p) => a + p.ar, 0) * (phone() ? 1.1 : full ? 2.4 : 1.4)))
+          .map((r) => `<div>${r.map((p) => pc(p)).join('')}</div>`)
+          .join('')}</div>`;
+    }
+  };
+  const LOW = ['wall', 'strip', 'lineup', 'collage']; // المسرح بعرض الشاشة والاسم تحته
+  const card = (w, j, full, flip) => {
+    const o = look(w);
+    return `<article class="cz is-${o.k} ${full ? 'cz-full' : 'cz-half'}${full && LOW.includes(o.k) ? ' cz-low' : ''}${flip ? ' cz-flip' : ''}" data-w="${j}" style="${paint(o.bg)}"><div class="cz-st" aria-hidden="true">${stage(w, full)}</div><div class="cz-tx">${w.nw ? NB() : ''}<h4><button type="button" data-w="${j}">${tr(...w.n)}</button></h4>${tr(...w.t) ? `<p>${tr(...w.t)}</p>` : ''}${o.k == 'wall' ? inkBar() : ''}</div></article>`;
+  };
+  // إيقاع الصفحة: مشروع بعرض الشاشة، بعده اثنين جنب بعض
+  const layout = (L) => {
+    let h = '',
+      i = 0,
+      wide = true,
+      flip = false;
+    while (i < L.length) {
+      const left = L.length - i;
+      if (left == 1 || (wide && left != 2)) {
+        h += `<div class="cz-row">${card(...L[i++], true, flip)}</div>`;
+        flip = !flip;
+      } else h += `<div class="cz-row cz-two">${card(...L[i++], false)}${card(...L[i++], false)}</div>`;
+      wide = !wide;
+    }
+    return h;
+  };
+  const html = (W) => {
+    const grp = (w) => {
+      const p = +page(w.im[0]);
+      return GROUPS.findIndex((g) => p >= g[0] && p <= g[1]);
+    };
+    const B = [];
+    W.forEach((w, j) => {
+      const g = grp(w),
+        b = B.find((x) => x.g == g);
+      b ? b.L.push([w, j]) : B.push({ g, L: [[w, j]] });
+    });
+    if (SHOW.on()) return SHOW.html(W, B.map((b) => ({ name: b.g >= 0 && B.length > 1 ? tr(GROUPS[b.g][2], GROUPS[b.g][3]) : '', L: b.L })));
+    return `<div class="cz-all"><h3>${tr('من أعمال نبيل', 'Work by Nabil')}</h3>${B.map((b) => (b.g >= 0 && B.length > 1 ? `<h3 class="cz-g">${tr(GROUPS[b.g][2], GROUPS[b.g][3])}</h3>` : '') + layout(b.L)).join('')}</div>`;
+  };
+  addEventListener(
+    'error',
+    (e) => {
+      const m = e.target;
+      if (m?.tagName != 'IMG' || !m.dataset.im) return;
+      // right/bottom: في العربي المتصفح يتجاهل left لو الجهتين محددة
+      m.style.cssText = m.dataset.c && m.dataset.c + ';right:auto;bottom:auto';
+      m.removeAttribute('srcset');
+      m.removeAttribute('sizes');
+      m.src = PIX.get(m.dataset.im);
+      delete m.dataset.im;
+    },
+    true,
+  );
+  // صورة مرفوعة من اللوحة: نسبتها تنعرف بعد التحميل
+  const measure = (e) => {
+    const m = e.target;
+    if (m.tagName == 'IMG' && 'free' in m.dataset && m.naturalWidth) {
+      const a = (m.naturalWidth / m.naturalHeight).toFixed(4);
+      AR[m.dataset.pic] = +a;
+      AW[m.dataset.pic] = m.naturalWidth;
+      m.parentNode.style.setProperty('--ar', a);
+      if (m.parentNode.parentNode.tagName == 'I') m.parentNode.parentNode.style.setProperty('--ar', a);
+    }
+  };
+  const ink = (box, v) => {
+    box.classList.toggle('cz-bw', v == 1);
+    for (const b of box.querySelectorAll('[data-ink]')) b.setAttribute('aria-pressed', b.dataset.ink == v);
+  };
+  // ===== أعمدة السوشيال تنزلق مع التمرير =====
+  let raf = 0;
+  const slide = (root) => {
+    raf = 0;
+    const H = innerHeight;
+    for (const c of root.querySelectorAll('.cz-cols')) {
+      const r = c.getBoundingClientRect();
+      if (r.bottom > -50 && r.top < H + 50) c.style.setProperty('--s', (((r.top + r.height / 2) / H - 0.5) * 2).toFixed(3));
+    }
+  };
+  let W = [],
+    sec = 0,
+    cur = -1,
+    P = [],
+    from = null,
+    pushed = false,
+    soon = 0,
+    z = -1,
+    wide = 0;
+  const mount = (root, works, i) => {
+    W = works;
+    sec = i;
+    root.querySelector('.wk')?.addEventListener('load', measure, true);
+    const box = root.querySelector('.cz-all');
+    if (!box) return SHOW.on() && SHOW.mount(root, works, i);
+    box.addEventListener('click', (e) => {
+      const k = e.target.closest('[data-ink]');
+      if (k) return ink(k.closest('.cz'), k.dataset.ink);
+      const a = e.target.closest('.cz');
+      if (a) open(+a.dataset.w, a, true);
+    });
+    if (!calm) slide(root);
+  };
+  if (!calm)
+    $('pg').addEventListener(
+      'scroll',
+      () => {
+        if (SHOW.on()) return;
+        if (!raf && C.hidden) raf = requestAnimationFrame(() => slide($('pg')));
+      },
+      { passive: true },
+    );
+  // ===== عرض المشروع كامل =====
+  const X = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg>',
+    ARR = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11.500 3.500 6 9l5.500 5.500"/></svg>';
+  let first = true;
+  const btn = (i, w, lazy) => pc(P[i], 'button', ` type="button" data-p="${i}" aria-label="${esc(tr(...W[cur].n))} ${i + 1}, ${tr('كبّر', 'enlarge')}"`, w, lazy),
+    // أول صف يتحمل فوراً بمقاسه الصحيح، والباقي لما يقرب منه الزائر
+    line = (L) => {
+      const now = first,
+        room = innerWidth * (phone() ? 0.94 : 0.92),
+        sum = L.reduce((a, p) => a + p.ar, 0);
+      first = false;
+      return `<div class="cs-r">${L.map((p) => (now ? btn(p.i, Math.min(native(p), (room * p.ar) / sum), false) : btn(p.i))).join('')}</div>`;
+    },
+    TARGET = { feed: 3.5, fan: 3.5, strip: 2.4, lineup: 2.7, collage: 3.4, solo: 1.9, duo: 2.6, board: 3.4 };
+  const body = (w) => {
+    const o = look(w),
+      n = phone(),
+      T = n ? (o.k == 'solo' || o.k == 'board' ? 1.5 : 1.75) : TARGET[o.k] || 3;
+    if (o.k == 'wall') return inkBar() + wall(w);
+    const G = w.im.map((_, g) => P.filter((p) => p.g == g && !p.end));
+    // الهوية: اللوحة الكبيرة لحالها، وبعدها التطبيقات
+    if (o.k == 'board') return G.map((g) => line(g.slice(0, 1)) + (g.length > 1 ? rows(g.slice(1), n ? 2.4 : 3.6).map(line).join('') : '')).join('');
+    // بطاقات الدعوة: وجه البطاقة وظهرها جنب بعض
+    if (page(w.im[0]) == '064') return `<div class="cs-cards">${G.map(line).join('')}</div>`;
+    return (o.k == 'solo' || o.k == 'feed' ? G.map((g) => rows(g, T)) : [rows(G.flat(), T)])
+      .flat()
+      .map(line)
+      .join('');
+  };
+  const fill = (j) => {
+    const w = W[j],
+      o = look(w),
+      nx = (j + 1) % W.length,
+      nw = W[nx],
+      no = look(nw);
+    cur = j;
+    z = -1;
+    first = true;
+    P = pieces(w);
+    const pages = w.im.filter((im) => page(im) && CUTS['pf' + page(im)] && !CUTS['pf' + page(im)].every((c) => c[2] == 1e4));
+    P.push(...pages.map((im) => ({ ...whole(im), end: true })));
+    P.forEach((p, i) => (p.i = i));
+    wide = phone();
+    C.dir = ar() ? 'rtl' : 'ltr';
+    C.className = 'cs-' + o.k + ' ' + S[sec][2][0];
+    C.style.cssText = paint(o.bg);
+    C.innerHTML = `<div class="cs-bar"><button type="button" class="cs-x">${X}<span>${tr('إغلاق', 'Close')}</span></button></div>
+<header class="cs-hd"><h2 id="cs-t">${tr(...w.n).split(/\s+/).map((x) => `<span class="cs-w"><span>${x}</span></span>`).join(' ')}</h2><div><p>${tr(S[sec][0], S[sec][1])}${tr(...w.t) ? `<br>${tr(...w.t)}` : ''}</p>${o.c ? `<div class="cs-sw" aria-hidden="true">${o.c.map((c) => `<i style="background:${c}"></i>`).join('')}</div>` : ''}</div></header>
+<div class="cs-bd">${body(w)}</div>
+${pages.length ? `<div class="cs-pg"><h3>${tr('كما في البورتفوليو', 'As printed in the portfolio')}</h3><div>${P.filter((p) => p.end).map((p) => btn(p.i)).join('')}</div></div>` : ''}
+<div class="cs-ft"><a class="cs-wa" target="_blank" rel="noopener" href="https://wa.me/${ME.wa}?text=${encodeURIComponent(tr(`السلام عليكم نبيل، شفت (${w.n[0]}) في موقعك وأشتي مثله.`, `Hi Nabil, I saw (${w.n[1]}) on your site and want one like it.`))}">${tr('أشتي مثله', 'I want one like this')}</a></div>
+${W.length > 1 ? `<button type="button" class="cs-nx" style="${paint(no.bg)}"><span><small>${tr('المشروع التالي', 'Next project')}</small><b>${tr(...nw.n)}</b></span><span class="cs-nt" aria-hidden="true">${(no.s || [0, 1, 2]).slice(0, 3).map((i) => pieces(nw)[i]).filter(Boolean).map((p) => pc(p)).join('')}</span></button>` : ''}
+<div class="cs-z" hidden></div>`;
+    C.scrollTop = 0;
+    // تصميم المشروع التالي يتحمل بهدوء بعد ما يستقر هذا، فالانتقال له يكون جاهز
+    clearTimeout(soon);
+    if (W.length > 1 && !navigator.connection?.saveData)
+      soon = setTimeout(() => {
+        if (cur != j) return;
+        const q = pieces(nw)[(no.s || [0])[0]],
+          t = document.createElement('div');
+        if (!q || q.free || o.k == 'wall') return;
+        t.innerHTML = `<img fetchpriority="low" ${file(q, Math.min(native(q), innerWidth * 0.92), false)}>`;
+      }, 2200);
+    C.querySelector('.cs-x').onclick = () => shut();
+    const n = C.querySelector('.cs-nx');
+    if (n)
+      n.onclick = () => {
+        const r = n.getBoundingClientRect(),
+          M = SHOW.rects(n);
+        try {
+          history.replaceState({ ...history.state, cs: nx }, '');
+        } catch (e) {}
+        const go = () => {
+          fill(nx);
+          land(M);
+          C.querySelector('.cs-x').focus({ preventScroll: true });
+        };
+        if (calm) return go();
+        // لون المشروع الجاي يكبر فوق الحالي وتصاميمه تطلع معه، وبعدها يتبدل المحتوى بدون ما يبان
+        n.onclick = null;
+        const v = document.createElement('div');
+        v.className = 'cs-ov';
+        v.style.cssText = paint(no.bg);
+        for (const e of n.querySelectorAll('[data-k]')) {
+          const b = M.get(e.dataset.k),
+            c = e.cloneNode(true);
+          if (!b) continue;
+          c.style.cssText += `;position:absolute;left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;
+          v.append(c);
+        }
+        C.append(v);
+        v.animate([{ clipPath: inset(r) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 620, easing: 'cubic-bezier(.65,0,.15,1)' }).onfinish = () => v.isConnected && go();
+      };
+  };
+  const inset = (r) =>
+      `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 20px)`,
+    grow = (r) => !calm && C.animate([{ clipPath: inset(r) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 820, easing: 'cubic-bezier(.65,0,.15,1)' });
+  // القطعة نفسها تطير من مكانها القديم للجديد
+  const fly = (e, r0, wait = 0, r = e?.getBoundingClientRect()) => {
+    if (calm || !e || !r0) return;
+    if (!r.width || r.top > innerHeight * 1.4 || r.bottom < -innerHeight * 0.4) return;
+    const x = r0.left - r.left,
+      y = r0.top - r.top,
+      k = r0.width / r.width,
+      t = x > 0 ? 1 : -1;
+    e.animate(
+      [
+        { transformOrigin: '0 0', transform: `perspective(1400px) translate(${x}px,${y}px) scale(${k})`, zIndex: 9 },
+        { transformOrigin: '0 0', transform: `perspective(1400px) translate(${x * 0.45}px,${y * 0.45 - 30}px) scale(${1 + (k - 1) * 0.45}) rotateY(${t * 14}deg)`, zIndex: 9, offset: 0.45 },
+        { transformOrigin: '0 0', transform: 'perspective(1400px) translate(0px,0px) scale(1)', zIndex: 9 },
+      ],
+      { duration: 1050, delay: wait, easing: 'cubic-bezier(.65,0,.15,1)', fill: 'backwards' },
+    );
+  };
+  const land = (M) => {
+    if (calm) return;
+    C.classList.add('cs-in');
+    let k = 0;
+    // القياس كله أول، وبعده الحركة: بدون إعادة حساب الصفحة مع كل قطعة
+    const L = [...C.querySelectorAll('.cs-bd [data-k]')].map((e) => [e, e.getBoundingClientRect()]);
+    for (const [e, b] of L) {
+      const r = M?.get(e.dataset.k);
+      if (r) {
+        e.firstElementChild.loading = 'eager';
+        fly(e, r, Math.min(k++, 10) * 18, b);
+      } else {
+        // اللي ما كانت ظاهرة تنفتح مثل صفحة
+        if (b.top < innerHeight)
+          e.animate([{ transform: 'perspective(1400px) rotateX(-50deg) translateY(60px)', opacity: 0, transformOrigin: '50% 0' }, { transform: 'perspective(1400px) rotateX(0deg) translateY(0px)', opacity: 1, transformOrigin: '50% 0' }], {
+            duration: 1000,
+            delay: 220 + Math.min(k++, 10) * 45,
+            easing: 'cubic-bezier(.3,.6,.2,1)',
+            fill: 'backwards',
+          });
+      }
+    }
+    C.querySelectorAll('.cs-w > span').forEach((e, i) =>
+      e.animate([{ transform: 'translateY(125%)' }, { transform: 'none' }], { duration: 1000, delay: 220 + i * 80, easing: 'cubic-bezier(.3,.6,.2,1)', fill: 'backwards' }),
+    );
+    setTimeout(() => C.classList.remove('cs-in'), 1700);
+  };
+  const open = (j, a, push, M) => {
+    if (!W[j] || !C.hidden) return;
+    from = a;
+    C.hidden = false;
+    $('pg').inert = true;
+    fill(j);
+    if (a) grow(a.getBoundingClientRect());
+    land(M);
+    C.querySelector('.cs-x').focus({ preventScroll: true });
+    if (push)
+      try {
+        history.pushState({ pg: sec, cs: j }, '');
+        pushed = true;
+      } catch (e) {
+        pushed = false;
+      }
+  };
+  const hide = () => {
+    if (C.hidden) return;
+    const a = $('pg').querySelector(`.cz[data-w="${cur}"]`) || from,
+      j = cur,
+      M = SHOW.rects(C);
+    cur = -1;
+    pushed = false;
+    $('pg').inert = false;
+    const end = () => {
+      if (cur < 0) {
+        C.hidden = true;
+        C.innerHTML = '';
+      }
+    };
+    if (!$('pg').hidden && !$('pg').querySelector('.cz-all') && !(a && a.closest('.sh-ix') && +a.dataset.w == j) && SHOW.back(j, M)) return end();
+    if (a?.isConnected) {
+      const r = a.getBoundingClientRect();
+      if (r.bottom < 80 || r.top > innerHeight - 80) a.scrollIntoView({ block: 'center', behavior: 'instant' });
+      (a.querySelector('h4 button') || a).focus({ preventScroll: true });
+      if (!calm) {
+        const an = C.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }, { clipPath: inset(a.getBoundingClientRect()), opacity: 1, offset: 0.8 }, { clipPath: inset(a.getBoundingClientRect()), opacity: 0 }], {
+          duration: 760,
+          easing: 'cubic-bezier(.65,0,.15,1)',
+          fill: 'forwards',
+        });
+        an.onfinish = () => {
+          end();
+          an.cancel();
+        };
+        return;
+      }
+    }
+    end();
+  };
+  const shut = () => {
+    if (pushed) history.back();
+    else hide();
+  };
+  addEventListener('popstate', (e) => {
+    const j = e.state?.cs;
+    if (!C.hidden && !(j >= 0)) hide();
+    else if (j >= 0 && C.hidden && e.state.pg == sec && !$('pg').hidden) {
+      open(j, $('pg').querySelector(`.cz[data-w="${j}"]`), false);
+      pushed = true;
+    }
+  });
+  // ===== التكبير =====
+  const zoom = (i, way = 0) => {
+    const b = C.querySelector('.cs-z'),
+      p = P[i],
+      src = z < 0 && C.querySelector(`[data-p="${i}"]`)?.getBoundingClientRect(),
+      old = b.querySelector('.cs-zi');
+    if (!p) return;
+    z = i;
+    b.hidden = false;
+    const turn = page(p.im) == '105' && !p.all; // الوجه المقلوب مرسوم عشان ينقلب
+    b.innerHTML = `<div class="cs-zi" style="--ar:${p.ar.toFixed(4)};--mx:${p.free ? 9999 : Math.round(Math.min((p.all ? SRC[0] : native(p)) * 1.15, (p.all ? SRC[0] : native(p)) / (0.6 * (devicePixelRatio || 1))))}px">${pc(p, 'span', '', Math.min(innerWidth * 0.94, innerHeight * 0.84 * p.ar))}</div>
+<button type="button" class="cs-zx" aria-label="${tr('إغلاق الصورة', 'Close image')}">${X}</button>${P.length > 1 ? `<button type="button" class="cs-zp" aria-label="${tr('السابق', 'Previous')}">${ARR}</button><button type="button" class="cs-zn" aria-label="${tr('التالي', 'Next')}">${ARR}</button>` : ''}${turn ? `<button type="button" class="cs-zt">${tr('اقلب الوجه', 'Turn the face')}</button>` : ''}`;
+    const img = b.querySelector('.cz-p'),
+      had = C.querySelector(`[data-p="${i}"] img`);
+    // الصورة الظاهرة تبقى تحت النسخة الأدق لين تجهز، فما فيه لحظة فراغ
+    if (had?.naturalWidth && !had.style.width) {
+      img.style.background = `url("${had.currentSrc}") 0 0/100% 100%`;
+      img.firstChild.addEventListener('load', () => (img.style.background = ''), { once: true });
+    }
+    b.querySelector('.cs-zx').onclick = () => unzoom();
+    if (P.length > 1) {
+      b.querySelector('.cs-zp').onclick = () => zoom((z + P.length - 1) % P.length, -1);
+      b.querySelector('.cs-zn').onclick = () => zoom((z + 1) % P.length, 1);
+    }
+    if (turn) b.querySelector('.cs-zt').onclick = () => img.classList.toggle('cs-up');
+    b.querySelector('.cs-zx').focus({ preventScroll: true });
+    if (calm) return;
+    if (src) fly(img, src);
+    else if (way && old) {
+      // الصورة تنقلب مثل صفحة: القديمة تروح والجديدة تجي من الجهة الثانية
+      const t = way * (ar() ? 1 : -1),
+        q = { duration: 620, easing: 'cubic-bezier(.65,0,.15,1)', fill: 'both' };
+      old.classList.add('cs-zo');
+      b.prepend(old);
+      old.animate([{ transform: 'none' }, { transform: `translateX(${t * 75}vw) rotateY(${t * -95}deg)` }], q).onfinish = () => old.remove();
+      img.parentNode.animate([{ transform: `translateX(${t * -75}vw) rotateY(${t * 95}deg)` }, { transform: 'none' }], { ...q, fill: 'backwards' });
+    }
+  };
+  const unzoom = () => {
+    const b = C.querySelector('.cs-z');
+    b.hidden = true;
+    b.innerHTML = '';
+    C.querySelector(`[data-p="${z}"]`)?.focus({ preventScroll: true });
+    z = -1;
+  };
+  C.addEventListener('load', measure, true);
+  C.addEventListener('click', (e) => {
+    const k = e.target.closest('[data-ink]');
+    if (k) return ink(C, k.dataset.ink);
+    const p = e.target.closest('[data-p]');
+    if (p) zoom(+p.dataset.p);
+    else if (e.target.classList.contains('cs-z') || e.target.classList.contains('cs-zi')) unzoom();
+  });
+  // سحب لليمين واليسار داخل التكبير
+  let x0 = null;
+  C.addEventListener('pointerdown', (e) => (x0 = z >= 0 && e.isPrimary ? e.clientX : null));
+  C.addEventListener('pointerup', (e) => {
+    if (x0 === null || z < 0 || P.length < 2) return;
+    const d = e.clientX - x0;
+    x0 = null;
+    if (Math.abs(d) > 50) zoom((z + (d > 0 == ar() ? 1 : P.length - 1)) % P.length, d > 0 == ar() ? 1 : -1);
+  });
+  C.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
+  C.addEventListener('keydown', (e) => {
+    if (e.key == 'Escape') {
+      e.stopPropagation();
+      z >= 0 ? unzoom() : shut();
+    } else if (z >= 0 && P.length > 1 && (e.key == 'ArrowLeft' || e.key == 'ArrowRight')) {
+      e.preventDefault();
+      zoom((z + ((e.key == 'ArrowLeft') == ar() ? 1 : P.length - 1)) % P.length, (e.key == 'ArrowLeft') == ar() ? 1 : -1);
+    } else if (e.key == 'Tab') {
+      const f = [...(z >= 0 ? C.querySelector('.cs-z') : C).querySelectorAll('button,a')],
+        i = f.indexOf(document.activeElement);
+      if (e.shiftKey ? i <= 0 : i == f.length - 1) {
+        e.preventDefault();
+        f[e.shiftKey ? f.length - 1 : 0]?.focus();
+      }
+    }
+  });
+  // الصفوف تتوزع من جديد لما يتغير بين الجوال والكمبيوتر
+  addEventListener('resize', () => {
+    if (C.hidden || cur < 0 || wide == phone()) return;
+    fill(cur);
+  });
+  return { html, mount, open, fly, look, pieces, pc, paint, native, sheet, esc };
+})();

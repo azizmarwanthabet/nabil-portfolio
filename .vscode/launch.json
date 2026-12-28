@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "شغّل اللوحة والموقع",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/dashboard/server.js",
+      "console": "integratedTerminal",
+      "serverReadyAction": { "pattern": "(http://localhost:3000)", "action": "openExternally" }
+    }
+  ]
+}

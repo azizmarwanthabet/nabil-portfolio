@@ -1,0 +1,10 @@
+{
+  // موقع الزبائن. name هو أول الرابط: nabil-designer.اسمك.workers.dev
+  "name": "nabil-designer",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/data/*"] },
+  // يقرأ المحتوى من اللوحة مباشرة
+  "services": [{ "binding": "PANEL", "service": "nabil-dashboard" }]
+}
