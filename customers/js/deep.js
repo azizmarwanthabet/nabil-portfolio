@@ -809,11 +809,11 @@
       u = t - S.t - 1.0,
       c = GL[n],
       PW = ph
-        ? Math.min(w - 150, (HY - Z * 1.05 - 14 - (R.lang == 'ar' ? 6 : 44)) * 1.6)
+        ? Math.min(w - 60, (HY - Z * 1.05 - 70 - (R.lang == 'ar' ? 6 : 44)) * 1.6)
         : Math.min(w * 0.235, h * 0.5),
       PH = PW * 0.625,
       X = ph ? w / 2 : HX + S.s * Math.min(w * 0.355, w / 2 - PW / 2 - 28),
-      Y = ph ? 14 + PH / 2 : Math.max(h * 0.3, 82 + PH / 2),
+      Y = ph ? 70 + PH / 2 : Math.max(h * 0.3, 82 + PH / 2),
       op = 1 - Math.pow(1 - S.o, 3),
       wd = ss(0, 0.45, S.o),
       hi = Math.max(0.012, ss(0.3, 1, S.o)),
@@ -1367,7 +1367,7 @@
       SF.querySelector('.gg').setAttribute('x1', (-0.6 + ((T * 0.05) % 1)).toFixed(3));
       SF.querySelector('.gg').setAttribute('x2', (0.4 + ((T * 0.05) % 1)).toFixed(3));
     }
-    const H0 = ph ? Math.min(h * 0.5, w * 1.02) : Math.min(h * 0.73, w * 0.6),
+    const H0 = ph ? Math.min(h * (h < 700 ? 0.47 : 0.5), w * 1.02) : Math.min(h * 0.73, w * 0.6, (h * 0.803 - (h < 500 ? 52 : 72)) / 0.972), // اللمبة تبقى تحت شريط التنقل
       mw = H0 * 1.0323,
       z = calm ? 1 : 0.94 + 0.06 * mr,
       cx = w * 0.5,
@@ -1423,7 +1423,7 @@
     const s = ph ? Math.min(w * 0.155, 70, h * 0.08) : Math.min(h * 0.104, 86),
       rx = ph ? w * 0.5 - s * 0.62 : Math.min(w * 0.35, h * 0.66),
       ry = ph ? h * 0.046 : h * 0.052,
-      cy = ph ? h * (h < 720 ? 0.722 : 0.748) : h * (h < 520 ? 0.7 : 0.742);
+      cy = ph ? h * (h < 720 ? 0.722 : 0.748) : h * (h < 520 ? 0.8 : 0.742);
     let bf = -1,
       bs = -2;
     const A = els.map((o, i) => {

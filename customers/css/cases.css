@@ -531,17 +531,6 @@
   justify-items: center;
   padding: clamp(48px, 7vw, 110px) var(--g);
 }
-.cs-wa {
-  display: grid;
-  place-items: center;
-  min-height: 62px;
-  padding: 0 34px;
-  border-radius: 19px;
-  background: var(--ci);
-  color: var(--cb);
-  font-size: 19px;
-  font-weight: 700;
-}
 #cs .cs-nx {
   --cb: #1d1e23;
   --ci: #fff;

@@ -5,9 +5,10 @@
 #sk.deck {
   display: block;
   position: relative;
-  height: min(118vw, 470px);
-  max-width: 340px;
-  width: 80%;
+  /* الورقة تتقاس مع ارتفاع الشاشة، فيبان معها اسمها والأزرار */
+  --dh: min(118vw, max(470px, 50svh), max(300px, 100svh - 300px));
+  height: var(--dh);
+  width: min(80%, var(--dh) * 0.7234);
   margin: 24px auto 0;
 }
 #sk.deck li {

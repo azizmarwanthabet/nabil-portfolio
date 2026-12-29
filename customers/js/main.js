@@ -69,14 +69,14 @@ rv.observe(V);
 // Navigation
 const ln = [...$('dk').querySelectorAll('a')],
   pill = () => {
-    const a = $('dk').querySelector('.on');
-    if (a) {
-      $('pl').style.width = a.offsetWidth + 'px';
-      $('pl').style.transform = `translateX(${a.offsetLeft}px)`;
-    }
+    // قبل «من أنا» (الغلاف وقسم نبيل) ما فيه زر محدد، فالخلفية تختفي وتكبر من وسط أول زر
+    const on = $('dk').querySelector('.on'),
+      a = on || ln[0];
+    $('pl').style.width = (on ? a.offsetWidth : 0) + 'px';
+    $('pl').style.transform = `translateX(${a.offsetLeft + (on ? 0 : a.offsetWidth / 2)}px)`;
   };
 const spy = () => {
-  let k = 0;
+  let k = -1;
   ln.forEach((a, n) => {
     if (document.querySelector(a.hash).getBoundingClientRect().top < innerHeight * 0.45) k = n;
   });
@@ -174,7 +174,7 @@ if (!calm) {
       d = Math.abs(b() - scrollY);
     to = null;
     if (d > innerHeight * 1.3) {
-      // مشوار بعيد: ندخل من شعار نبيل ونطلع في المكان الجديد، بدون ما تمر الصفحات بسرعة
+      // مشوار بعيد: ستارة تغطي وتنكشف على المكان الجديد، بدون ما تمر الصفحات بسرعة
       an = null;
       history.replaceState(null, '', a.hash);
       return VEIL.go(a.hash.slice(1), () => {

@@ -371,7 +371,7 @@
     transform: none;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px) and (min-height: 501px), (max-width: 760px) and (orientation: portrait) {
   .sh-t {
     flex-direction: column;
     align-items: stretch;
@@ -427,4 +427,74 @@
   .sh-h .cz-p {
     box-shadow: 0 16px 32px -14px rgb(0 0 0/0.6);
   }
+}
+/* ===== سهم السابق والتالي: في شريط القسم، والتصاميم تبدأ من تحته فما يغطيها ===== */
+.sh-ar {
+  display: flex;
+  gap: 8px;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 -16px;
+  transition: opacity 0.4s, translate 0.5s var(--e), visibility 0s 0.4s;
+}
+.sh-ar.on {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+.pb .sh-ar button {
+  justify-content: center;
+  width: 64px;
+  min-height: 50px;
+  padding: 0 !important;
+  background: linear-gradient(150deg, #fbfbfc, #b2b4bc) !important;
+  color: #111113 !important;
+  box-shadow: 0 0 0 1px rgb(17 17 19/0.35), 0 10px 22px -10px rgb(0 0 0/0.6);
+  transition: scale 0.3s var(--e), opacity 0.3s;
+}
+.pb .sh-ar svg {
+  width: 22px;
+  transform: none;
+}
+/* السابق عكس اتجاه القراءة، والتالي معها */
+[dir='ltr'] > .pb .sh-ar button:first-child svg,
+[dir='rtl'] > .pb .sh-ar button:last-child svg {
+  transform: scaleX(-1);
+}
+.pb .sh-ar [aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+.pb .sh-ar button:not([aria-disabled='true']):active {
+  scale: 0.92;
+}
+@media (hover: hover) {
+  .pb .sh-ar button:not([aria-disabled='true']):hover {
+    scale: 1.06;
+  }
+}
+@media (min-width: 761px), (max-height: 500px) and (orientation: landscape) {
+  .sh-ar {
+    position: absolute;
+    left: 50%;
+    margin-left: -68px;
+  }
+}
+@media (max-width: 760px) {
+  .sh-ar {
+    gap: 6px;
+  }
+  .pb .sh-ar button {
+    width: 52px;
+  }
+}
+@media (max-width: 370px) {
+  .pb:has(.sh-ar.on) > span {
+    display: none;
+  }
+}
+/* نقط الحروف تحت السطر ما تدخل تحت الزر */
+[dir='rtl'] :is(.sh-t1, .sh-tc) h4 {
+  padding-bottom: 0.1em;
 }

@@ -1,10 +1,12 @@
-// رحلة الصفحة الرئيسية: الانتقال البعيد يمر من داخل شعار نبيل، وجمل نبيل تتحرك مع التمرير، وورقة المهارات ترتفع عن التواصل مثل ستارة
+// رحلة الصفحة الرئيسية: الانتقال البعيد ستارة بحافة منحنية، وجمل نبيل تتحرك مع التمرير، وورقة المهارات ترتفع عن التواصل مثل ستارة
 const VEIL = (() => {
   const E = WORLDS.E,
     col = { cover: '#17181d', deep: '#050608', summary: '#0c0d10', skills: '#e1e1e1', end: '#0c0d10' };
   let v = null,
     run = 0;
-  // يغطي الشاشة بشكل الشعار، ينقل الصفحة وهي مغطاة، ثم ينفتح الشعار على المكان الجديد
+  // حافة الستارة: منحنى بيزير يستوي لما توصل. y ارتفاعها، و k تقدمها
+  const edge = (W, H, k) => [H * (1 - k), H * (1 - k) - Math.sin(Math.PI * k) * H * 0.16].map((n) => n.toFixed(1));
+  // الستارة تطلع من تحت وتغطي الشاشة، تنتقل الصفحة وهي مغطاة، ثم تكمل لفوق وتكشف المكان الجديد
   const go = (id, move) => {
     const me = ++run,
       W = innerWidth,
@@ -15,6 +17,8 @@ const VEIL = (() => {
       v.setAttribute('aria-hidden', 'true');
       document.body.append(v);
     }
+    // من داخل عارض الأعمال الستارة تطلع فوقه
+    v.style.zIndex = $('pg').hidden ? '' : 99;
     v.style.background = col[id] || '#0c0d10';
     v.style.clipPath = 'path("M0 0Z")';
     v.style.display = 'block';
@@ -28,15 +32,17 @@ const VEIL = (() => {
       if (me != run) return;
       t += (last ? Math.min(40, n - last) : 0) * fast;
       last = n;
-      v.style.opacity = Math.min(1, t / 180);
-      if (t < 760) v.style.clipPath = `path("${SHOW.mark(E(t / 760), W, H)}")`;
-      else if (!moved) {
+      if (t < 760) {
+        const [y, c] = edge(W, H, E(t / 760));
+        v.style.clipPath = `path("M0 ${H}V${y}Q${W / 2} ${c} ${W} ${y}V${H}Z")`;
+      } else if (!moved) {
         moved = true;
         v.style.clipPath = 'none';
         move();
       } else if (t > 900) {
-        const k = E((t - 900) / 860);
-        v.style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z${SHOW.mark(k, W, H)}")`;
+        const k = E((t - 900) / 860),
+          [y, c] = edge(W, H, k);
+        v.style.clipPath = `path("M0 0V${y}Q${W / 2} ${c} ${W} ${y}V0Z")`;
         if (k >= 1) {
           v.style.display = 'none';
           for (const n of ['wheel', 'touchstart', 'keydown']) removeEventListener(n, hurry);

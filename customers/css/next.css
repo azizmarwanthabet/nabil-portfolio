@@ -1,0 +1,67 @@
+/* الكلام اللي جنب كرت القسم التالي. المنطق في js/next.js، والكرت نفسه (.nx) في style.css */
+.nx {
+  position: relative;
+}
+/* جوال وتابلت: فوق الكرت مباشرة */
+.nxt {
+  order: -1;
+  margin-bottom: 12px;
+  pointer-events: none;
+}
+.nxt h3 {
+  font-weight: 900;
+  font-size: clamp(27px, 7.4vw, 46px);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+[dir='ltr'] .nxt h3 {
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+}
+.nxt p {
+  margin-top: 4px;
+  font-size: clamp(17px, 1.5vw, 22px);
+  line-height: 1.6;
+  opacity: 0;
+  translate: 0 18px;
+  transition: opacity 0.7s 0.4s, translate 0.8s 0.4s var(--e);
+}
+.nxt-w {
+  display: inline-block;
+  overflow: hidden;
+  overflow: clip;
+  vertical-align: top;
+}
+.nxt-w > span {
+  display: inline-block;
+  transform: translateY(115%);
+  transition: transform 0.9s var(--e) calc(var(--k) * 60ms);
+}
+.nxt.lit :is(.nxt-w > span, p) {
+  transform: none;
+  translate: 0 0;
+  opacity: 1;
+}
+/* الشاشات العريضة: داخل مساحة الكرت الفاضية، بين اسم القسم ورسمته */
+@media (min-width: 1000px) {
+  .nxt {
+    position: absolute;
+    top: calc(clamp(48px, 8vw, 120px) + 22px);
+    inset-inline-start: calc(var(--g) + 24px);
+    width: calc(100% - 2 * var(--g) - 48px - min(46%, 340px) - 40px);
+    margin: 0;
+    color: #111;
+  }
+  .nxt h3 {
+    font-size: clamp(25px, 2.7vw, 42px);
+  }
+}
+.nxt-go {
+  z-index: 2;
+  color: var(--c);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nxt * {
+    transition: none !important;
+  }
+}

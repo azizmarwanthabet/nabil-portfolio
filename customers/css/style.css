@@ -190,7 +190,7 @@ section {
   min-width: 56px;
   padding: 0 14px;
 }
-@media (max-width: 760px) {
+@media (max-width: 760px) and (min-height: 501px), (max-width: 760px) and (orientation: portrait) {
   .dk {
     position: fixed;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
@@ -383,11 +383,14 @@ section {
   #cover {
     min-height: 0;
   }
+  /* فوق حافة الماء */
   .yr {
     width: 84px;
+    bottom: 58px;
   }
   .go {
     min-height: 44px;
+    bottom: 58px;
   }
   .bar {
     padding-top: calc(6px + env(safe-area-inset-top, 0px));
@@ -407,14 +410,15 @@ section {
     padding: 3px;
   }
   .dk a {
-    min-height: 34px;
+    min-height: 40px;
+    padding: 0 clamp(10px, 2.1vw, 18px);
   }
   .dk i {
     top: 3px;
     bottom: 3px;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px) and (min-height: 501px), (max-width: 760px) and (orientation: portrait) {
   .yr,
   .go {
     bottom: calc(100px + env(safe-area-inset-bottom, 0px));
@@ -531,7 +535,7 @@ section {
   line-height: 1.35;
   pointer-events: none;
 }
-@media (max-width: 760px) {
+@media (max-width: 760px) and (min-height: 501px), (max-width: 760px) and (orientation: portrait) {
   #tg {
     bottom: calc(92px + env(safe-area-inset-bottom, 0px));
     font-size: min(8vw, 4.4vh);
@@ -618,8 +622,6 @@ section {
   background: linear-gradient(transparent, #050608);
   z-index: 5;
   pointer-events: none;
-}
-@media (max-width: 760px) {
 }
 #says {
   background: #050608;
@@ -1000,21 +1002,22 @@ section {
   touch-action: none;
 }
 #skills {
-  padding: clamp(20px, 3vw, 40px) var(--g) clamp(80px, 9vw, 130px);
+  padding: clamp(84px, 6vw, 130px) var(--g) clamp(80px, 9vw, 130px);
 }
 #skills h2 {
-  margin-bottom: clamp(24px, 4vw, 56px);
+  max-width: max(1500px, 72vw);
+  margin: 0 auto clamp(24px, 4vw, 56px);
 }
 #sk {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
-  max-width: 1500px;
+  max-width: max(1500px, 72vw);
   margin: auto;
 }
 #sk li {
   position: relative;
-  height: clamp(230px, 24vw, 340px);
+  height: clamp(230px, 24vw, max(340px, 14vw));
   border-radius: 28px;
   overflow: hidden;
   padding: 20px 22px;
@@ -1047,7 +1050,7 @@ section {
 }
 #sk h3 {
   font-weight: 700;
-  font-size: clamp(17px, 1.55vw, 23px);
+  font-size: clamp(17px, 1.55vw, max(23px, 1vw));
   line-height: 1.4;
 }
 #sk .n {
@@ -1108,6 +1111,9 @@ section {
   #sk {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+  #skills h2 {
+    font-size: min(38px, 9.6vw);
   }
   #sk li {
     height: 216px;
@@ -1258,7 +1264,11 @@ footer > svg {
   padding: calc(12px + env(safe-area-inset-top, 0px)) var(--g) 12px;
   background: linear-gradient(var(--b) 62%, transparent);
 }
+.pb > span {
+  white-space: nowrap;
+}
 .pb button {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1270,6 +1280,7 @@ footer > svg {
   color: var(--b) !important;
 }
 .pb svg {
+  flex: none;
   width: 18px;
   fill: none;
   stroke: currentColor;
@@ -1598,4 +1609,64 @@ footer > svg {
 }
 .ugh.s {
   --b: #b4b5bb;
+}
+/* ===== شاشات كبيرة جداً: الشريط والأزرار بحجم يناسب المسافة ===== */
+@media (min-width: 2200px) {
+  .mk {
+    width: 80px;
+    height: 80px;
+    border-radius: 22px;
+  }
+  .mk svg {
+    width: 48px;
+    height: 60px;
+  }
+  .dk {
+    border-radius: 24px;
+  }
+  .dk a,
+  .lg,
+  .sb {
+    font-size: 21px;
+  }
+  .dk a {
+    min-height: 66px;
+    padding: 0 30px;
+    border-radius: 18px;
+  }
+  .dk i {
+    border-radius: 18px;
+  }
+  .bar :is(.lg, .sb) {
+    height: 76px;
+    min-width: 76px;
+    border-radius: 22px;
+  }
+  .sb svg {
+    width: 28px;
+  }
+  .sb span {
+    max-width: 220px;
+  }
+  .go {
+    min-height: 78px;
+    padding: 0 36px;
+    border-radius: 24px;
+    font-size: 24px;
+  }
+  .yr {
+    width: 5.6vw;
+  }
+}
+/* تابلت واقف: القائمة ما تلمس زر البحث */
+@media (min-width: 761px) and (max-width: 900px) and (min-height: 501px) {
+  .dk a {
+    padding: 0 11px;
+  }
+  [lang='en'] .bar .sb {
+    padding: 0 14px;
+  }
+  [lang='en'] .bar .sb span {
+    display: none;
+  }
 }

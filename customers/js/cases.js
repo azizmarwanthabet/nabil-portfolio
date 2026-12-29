@@ -287,9 +287,10 @@ const CASES = (() => {
     C.innerHTML = `<div class="cs-bar"><button type="button" class="cs-x">${X}<span>${tr('إغلاق', 'Close')}</span></button></div>
 <header class="cs-hd"><h2 id="cs-t">${tr(...w.n).split(/\s+/).map((x) => `<span class="cs-w"><span>${x}</span></span>`).join(' ')}</h2><div><p>${tr(S[sec][0], S[sec][1])}${tr(...w.t) ? `<br>${tr(...w.t)}` : ''}</p>${o.c ? `<div class="cs-sw" aria-hidden="true">${o.c.map((c) => `<i style="background:${c}"></i>`).join('')}</div>` : ''}</div></header>
 <div class="cs-bd">${body(w)}</div>
-${pages.length ? `<div class="cs-pg"><h3>${tr('كما في البورتفوليو', 'As printed in the portfolio')}</h3><div>${P.filter((p) => p.end).map((p) => btn(p.i)).join('')}</div></div>` : ''}
-<div class="cs-ft"><a class="cs-wa" target="_blank" rel="noopener" href="https://wa.me/${ME.wa}?text=${encodeURIComponent(tr(`السلام عليكم نبيل، شفت (${w.n[0]}) في موقعك وأشتي مثله.`, `Hi Nabil, I saw (${w.n[1]}) on your site and want one like it.`))}">${tr('أشتي مثله', 'I want one like this')}</a></div>
-${W.length > 1 ? `<button type="button" class="cs-nx" style="${paint(no.bg)}"><span><small>${tr('المشروع التالي', 'Next project')}</small><b>${tr(...nw.n)}</b></span><span class="cs-nt" aria-hidden="true">${(no.s || [0, 1, 2]).slice(0, 3).map((i) => pieces(nw)[i]).filter(Boolean).map((p) => pc(p)).join('')}</span></button>` : ''}
+${pages.length ? `<div class="cs-pg"><h3>${tr('ايـــش قـــــــــررت؟', 'As printed in the portfolio')}</h3><div>${P.filter((p) => p.end).map((p) => btn(p.i)).join('')}</div></div>` : ''}
+${ASK.html(sec, P[(o.s || [0])[0]] || P[0])}
+${W.length > 1 ? `<button type="button" class="cs-nx" style="${paint(no.bg)}"><span><small>${tr('العمل التالي', 'Next project')}</small><b>${tr(...nw.n)}</b></span><span class="cs-nt" aria-hidden="true">${(no.s || [0, 1, 2]).slice(0, 3).map((i) => pieces(nw)[i]).filter(Boolean).map((p) => pc(p)).join('')}</span></button>` : ''}
+${W.length > 1 ? `<nav class="cs-nv" aria-label="${tr('التنقل بين الأعمال', 'Browse the works')}"><button type="button" class="cs-po" aria-label="${tr('العمل السابق', 'Previous work')}: ${esc(tr(...W[(j + W.length - 1) % W.length].n))}"><i>${ARR}</i><span>${tr(...W[(j + W.length - 1) % W.length].n)}</span></button><output dir="ltr">${j + 1} / ${W.length}</output><button type="button" class="cs-no" aria-label="${tr('العمل التالي', 'Next work')}: ${esc(tr(...nw.n))}"><i>${ARR}</i><span>${tr(...nw.n)}</span></button></nav>` : ''}
 <div class="cs-z" hidden></div>`;
     C.scrollTop = 0;
     // تصميم المشروع التالي يتحمل بهدوء بعد ما يستقر هذا، فالانتقال له يكون جاهز
@@ -303,35 +304,62 @@ ${W.length > 1 ? `<button type="button" class="cs-nx" style="${paint(no.bg)}"><s
         t.innerHTML = `<img fetchpriority="low" ${file(q, Math.min(native(q), innerWidth * 0.92), false)}>`;
       }, 2200);
     C.querySelector('.cs-x').onclick = () => shut();
+    C.querySelector('.ak-b').onclick = () => ASK.go(sec, w);
     const n = C.querySelector('.cs-nx');
-    if (n)
-      n.onclick = () => {
-        const r = n.getBoundingClientRect(),
-          M = SHOW.rects(n);
-        try {
-          history.replaceState({ ...history.state, cs: nx }, '');
-        } catch (e) {}
-        const go = () => {
-          fill(nx);
-          land(M);
-          C.querySelector('.cs-x').focus({ preventScroll: true });
-        };
-        if (calm) return go();
-        // لون المشروع الجاي يكبر فوق الحالي وتصاميمه تطلع معه، وبعدها يتبدل المحتوى بدون ما يبان
-        n.onclick = null;
-        const v = document.createElement('div');
-        v.className = 'cs-ov';
-        v.style.cssText = paint(no.bg);
-        for (const e of n.querySelectorAll('[data-k]')) {
-          const b = M.get(e.dataset.k),
-            c = e.cloneNode(true);
-          if (!b) continue;
-          c.style.cssText += `;position:absolute;left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;
-          v.append(c);
-        }
-        C.append(v);
-        v.animate([{ clipPath: inset(r) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 620, easing: 'cubic-bezier(.65,0,.15,1)' }).onfinish = () => v.isConnected && go();
-      };
+    if (n) n.onclick = () => turn(nx, 0);
+    for (const [k, d] of [['.cs-po', -1], ['.cs-no', 1]]) {
+      const b = C.querySelector(k);
+      if (b) b.onclick = () => step(d);
+    }
+  };
+  // ===== من مشروع لمشروع: way صفر من الكرت اللي تحت، و1 أو -1 من الأسهم =====
+  const step = (d) => W.length > 1 && turn((cur + d + W.length) % W.length, d);
+  const turn = (j, way) => {
+    if (C.querySelector('.cs-ov')) return;
+    const n = way ? null : C.querySelector('.cs-nx'),
+      nw = W[j],
+      no = look(nw),
+      // لون المشروع الجاي يكبر فوق الحالي وتصاميمه تطلع معه، وبعدها يتبدل المحتوى بدون ما يبان
+      v = document.createElement('div');
+    let M = n && SHOW.rects(n);
+    try {
+      history.replaceState({ ...history.state, cs: j }, '');
+    } catch (e) {}
+    const go = () => {
+      fill(j);
+      land(M);
+      C.querySelector(way > 0 ? '.cs-no' : way ? '.cs-po' : '.cs-x').focus({ preventScroll: true });
+    };
+    if (calm) return go();
+    v.className = 'cs-ov';
+    v.style.cssText = paint(no.bg);
+    const q = { duration: 620, easing: 'cubic-bezier(.65,0,.15,1)', fill: 'both' };
+    let a;
+    if (n) {
+      for (const e of n.querySelectorAll('[data-k]')) {
+        const b = M.get(e.dataset.k),
+          c = e.cloneNode(true);
+        if (!b) continue;
+        c.style.cssText += `;position:absolute;left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;
+        v.append(c);
+      }
+      C.append(v);
+      a = v.animate([{ clipPath: inset(n.getBoundingClientRect()) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], q);
+    } else {
+      // بالأسهم: صفحة المشروع تدخل من جهة السهم وتصميمه في وسطها، وبعدها يطير لمكانه
+      const L = pieces(nw),
+        p = L[(no.s || [0])[0]] || L[0],
+        t = way * (ar() ? -1 : 1);
+      v.innerHTML = `<div class="cs-lead">${pc(p, 'span', '', innerWidth * 0.74, false)}</div>`;
+      C.append(v);
+      v.firstChild.animate([{ transform: `translateX(${t * -46}vw)` }, { transform: 'none' }], q);
+      a = v.animate([{ transform: `translateX(${t * 100}%)` }, { transform: 'none' }], q);
+    }
+    a.onfinish = () => {
+      if (!v.isConnected) return;
+      if (way) M = SHOW.rects(v);
+      go();
+    };
   };
   const inset = (r) =>
       `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 20px)`,
@@ -431,6 +459,14 @@ ${W.length > 1 ? `<button type="button" class="cs-nx" style="${paint(no.bg)}"><s
     }
     end();
   };
+  // خروج فوري والشاشة مغطاة (ask.js)
+  const leave = () => {
+    cur = z = -1;
+    pushed = false;
+    $('pg').inert = false;
+    C.hidden = true;
+    C.innerHTML = '';
+  };
   const shut = () => {
     if (pushed) history.back();
     else hide();
@@ -441,10 +477,22 @@ ${W.length > 1 ? `<button type="button" class="cs-nx" style="${paint(no.bg)}"><s
     else if (j >= 0 && C.hidden && e.state.pg == sec && !$('pg').hidden) {
       open(j, $('pg').querySelector(`.cz[data-w="${j}"]`), false);
       pushed = true;
+    } else if (j >= 0 && C.hidden && $('pg').hidden) {
+      // رجوع من التواصل: القسم ينفتح أول (pages.js)، وبعده نفس المشروع
+      const s = e.state,
+        end = performance.now() + 9000,
+        wait = () => {
+          if (history.state?.cs !== j || !C.hidden || performance.now() > end) return;
+          if ($('pg').hidden || sec != s.pg || !$('pr').hidden || !$('pg').querySelector('.wk')) return requestAnimationFrame(wait);
+          open(j, null, false);
+          pushed = true;
+        };
+      requestAnimationFrame(wait);
     }
   });
   // ===== التكبير =====
-  const zoom = (i, way = 0) => {
+  // tap: الزر اللي انضغط، يبقى عليه التحديد عشان يكمل فيه
+  const zoom = (i, way = 0, tap = '.cs-zx') => {
     const b = C.querySelector('.cs-z'),
       p = P[i],
       src = z < 0 && C.querySelector(`[data-p="${i}"]`)?.getBoundingClientRect(),
@@ -453,8 +501,8 @@ ${W.length > 1 ? `<button type="button" class="cs-nx" style="${paint(no.bg)}"><s
     z = i;
     b.hidden = false;
     const turn = page(p.im) == '105' && !p.all; // الوجه المقلوب مرسوم عشان ينقلب
-    b.innerHTML = `<div class="cs-zi" style="--ar:${p.ar.toFixed(4)};--mx:${p.free ? 9999 : Math.round(Math.min((p.all ? SRC[0] : native(p)) * 1.15, (p.all ? SRC[0] : native(p)) / (0.6 * (devicePixelRatio || 1))))}px">${pc(p, 'span', '', Math.min(innerWidth * 0.94, innerHeight * 0.84 * p.ar))}</div>
-<button type="button" class="cs-zx" aria-label="${tr('إغلاق الصورة', 'Close image')}">${X}</button>${P.length > 1 ? `<button type="button" class="cs-zp" aria-label="${tr('السابق', 'Previous')}">${ARR}</button><button type="button" class="cs-zn" aria-label="${tr('التالي', 'Next')}">${ARR}</button>` : ''}${turn ? `<button type="button" class="cs-zt">${tr('اقلب الوجه', 'Turn the face')}</button>` : ''}`;
+    b.innerHTML = `<div class="cs-zi" style="--ar:${p.ar.toFixed(4)};--mx:${p.free ? 9999 : Math.round(Math.min((p.all ? SRC[0] : native(p)) * 1.15, (p.all ? SRC[0] : native(p)) / (0.6 * (devicePixelRatio || 1))))}px">${pc(p, 'span', '', Math.min(innerWidth * 0.94, (innerHeight - 100) * p.ar))}</div>
+<button type="button" class="cs-zx" aria-label="${tr('إغلاق الصورة', 'Close image')}">${X}</button>${P.length > 1 || W.length > 1 ? `<button type="button" class="cs-zp" aria-label="${tr('السابق', 'Previous')}">${ARR}</button><button type="button" class="cs-zn" aria-label="${tr('التالي', 'Next')}">${ARR}</button>${P.length > 1 ? `<output class="cs-zc" dir="ltr">${i + 1} / ${P.length}</output>` : ''}` : ''}${turn ? `<button type="button" class="cs-zt">${tr('اقلب الوجه', 'Turn the face')}</button>` : ''}<button type="button" class="cs-za">${tr('أشتي مثله', 'I want one like this')}</button>`;
     const img = b.querySelector('.cz-p'),
       had = C.querySelector(`[data-p="${i}"] img`);
     // الصورة الظاهرة تبقى تحت النسخة الأدق لين تجهز، فما فيه لحظة فراغ
@@ -463,12 +511,17 @@ ${W.length > 1 ? `<button type="button" class="cs-nx" style="${paint(no.bg)}"><s
       img.firstChild.addEventListener('load', () => (img.style.background = ''), { once: true });
     }
     b.querySelector('.cs-zx').onclick = () => unzoom();
+    b.querySelector('.cs-za').onclick = () => ASK.go(sec, W[cur], p.end ? -1 : i);
     if (P.length > 1) {
-      b.querySelector('.cs-zp').onclick = () => zoom((z + P.length - 1) % P.length, -1);
-      b.querySelector('.cs-zn').onclick = () => zoom((z + 1) % P.length, 1);
+      b.querySelector('.cs-zp').onclick = () => zoom((z + P.length - 1) % P.length, -1, '.cs-zp');
+      b.querySelector('.cs-zn').onclick = () => zoom((z + 1) % P.length, 1, '.cs-zn');
+    } else if (W.length > 1) {
+      // تصميم وحيد في مشروعه: الأسهم تنقل للعمل اللي قبله أو بعده
+      b.querySelector('.cs-zp').onclick = () => (unzoom(), step(-1));
+      b.querySelector('.cs-zn').onclick = () => (unzoom(), step(1));
     }
     if (turn) b.querySelector('.cs-zt').onclick = () => img.classList.toggle('cs-up');
-    b.querySelector('.cs-zx').focus({ preventScroll: true });
+    b.querySelector(tap).focus({ preventScroll: true });
     if (calm) return;
     if (src) fly(img, src);
     else if (way && old) {
@@ -498,7 +551,7 @@ ${W.length > 1 ? `<button type="button" class="cs-nx" style="${paint(no.bg)}"><s
   });
   // سحب لليمين واليسار داخل التكبير
   let x0 = null;
-  C.addEventListener('pointerdown', (e) => (x0 = z >= 0 && e.isPrimary ? e.clientX : null));
+  C.addEventListener('pointerdown', (e) => (x0 = z >= 0 && e.isPrimary && !e.target.closest('button') ? e.clientX : null));
   C.addEventListener('pointerup', (e) => {
     if (x0 === null || z < 0 || P.length < 2) return;
     const d = e.clientX - x0;
@@ -513,6 +566,9 @@ ${W.length > 1 ? `<button type="button" class="cs-nx" style="${paint(no.bg)}"><s
     } else if (z >= 0 && P.length > 1 && (e.key == 'ArrowLeft' || e.key == 'ArrowRight')) {
       e.preventDefault();
       zoom((z + ((e.key == 'ArrowLeft') == ar() ? 1 : P.length - 1)) % P.length, (e.key == 'ArrowLeft') == ar() ? 1 : -1);
+    } else if (z < 0 && (e.key == 'ArrowLeft' || e.key == 'ArrowRight')) {
+      e.preventDefault();
+      step((e.key == 'ArrowLeft') == ar() ? 1 : -1);
     } else if (e.key == 'Tab') {
       const f = [...(z >= 0 ? C.querySelector('.cs-z') : C).querySelectorAll('button,a')],
         i = f.indexOf(document.activeElement);
@@ -527,5 +583,5 @@ ${W.length > 1 ? `<button type="button" class="cs-nx" style="${paint(no.bg)}"><s
     if (C.hidden || cur < 0 || wide == phone()) return;
     fill(cur);
   });
-  return { html, mount, open, fly, look, pieces, pc, paint, native, sheet, esc };
+  return { html, mount, open, leave, fly, look, pieces, pc, paint, native, sheet, esc };
 })();

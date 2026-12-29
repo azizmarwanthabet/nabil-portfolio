@@ -163,9 +163,9 @@
   font-size: clamp(17px, 2.4svh, 20px);
   font-weight: 700;
 }
-@media (min-width: 861px) {
+@media (min-width: 861px) and (min-aspect-ratio: 6/5), (max-height: 500px) and (orientation: landscape) {
   .lvs {
-    --pw: min(36vw, (100svh - 160px) * 0.625, 520px);
+    --pw: min(36vw, (100svh - 160px) * 0.625, max(520px, 36svh));
   }
   .nlgo .nls[data-l='1'],
   .nlgo .nls[data-l='2'] {
@@ -280,7 +280,7 @@
   width: auto;
   inset-inline: 24px;
 }
-@media (min-width: 861px) {
+@media (min-width: 861px) and (min-aspect-ratio: 6/5), (max-height: 500px) and (orientation: landscape) {
   .nls h2.nm,
   .nlgo .nls h2.nm {
     max-width: none;
@@ -310,7 +310,7 @@
   font-size: 0.8em;
   font-weight: 600;
 }
-@media (max-width: 860px) {
+@media (max-width: 860px) and (min-height: 501px), (max-width: 860px) and (orientation: portrait), (max-aspect-ratio: 1199/1000) and (min-height: 501px), (max-aspect-ratio: 1199/1000) and (orientation: portrait) {
   [lang='en'] .nlgo .nls h2.nm {
     font-size: clamp(15px, 4.7vw, 23px);
   }
@@ -355,6 +355,11 @@
   opacity: 0;
 }
 
+@media (max-height: 500px) and (orientation: landscape) {
+  .lvs {
+    --pw: min(36vw, (100svh - 90px) * 0.625);
+  }
+}
 .nw.two {
   width: 1.3em;
   font-size: clamp(84px, min(30vw, 16svh), 160px);

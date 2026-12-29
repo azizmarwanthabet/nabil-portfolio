@@ -1371,7 +1371,7 @@ window.ND_DATA = {
     }
   ],
   "sum": {
-    "years": 7,
+    "years":7,
     "exp": {
       "ar": "سنين من الخبرة",
       "en": "years of experience"
@@ -1633,7 +1633,7 @@ window.ND_DATA = {
       {
         "k": "wa",
         "on": true,
-        "v": "778431077",
+        "v": "775420768",
         "s": {
           "ar": "اكتب له الآن",
           "en": "Message him now"
@@ -1642,7 +1642,7 @@ window.ND_DATA = {
       {
         "k": "tel",
         "on": true,
-        "v": "778431077",
+        "v": "775420768",
         "s": {
           "ar": "اتصال مباشر",
           "en": "Call him directly"
@@ -1651,10 +1651,28 @@ window.ND_DATA = {
       {
         "k": "ig",
         "on": true,
-        "v": "",
+        "v": "nabilabdo66",
         "s": {
           "ar": "شوف شغله",
           "en": "See his work"
+        }
+      },
+      {
+        "k": "fb",
+        "on": true,
+        "v": "share/1CcFB9rW2e/",
+        "s": {
+          "ar": "زور حسابه",
+          "en": "Visit his profile"
+        }
+      },
+      {
+        "k": "tg",
+        "on": true,
+        "v": "Nabilabdo25",
+        "s": {
+          "ar": "راسله مباشرة",
+          "en": "Message him directly"
         }
       },
       {

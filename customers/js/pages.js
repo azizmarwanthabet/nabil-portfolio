@@ -888,7 +888,7 @@
  ${w.length || ID[i] < 0 ? '' : `<figure><canvas id="pv" role="img" aria-label="${tr('نموذج متحرك', 'Animated sample')}: ${nm(i)}"></canvas><figcaption><span>${tr('نموذج توضيحي', 'Illustrative sample')}</span><button type="button" id="rp">${tr('أعد الحركة', 'Play again')}</button></figcaption></figure>`}
  <div class="af">${A.length ? `<div class="ic"><h3>${tr('ماذا يشمل', 'What it covers')}</h3><ul>${(ar() ? A : E).map((q) => `<li>${q}</li>`).join('')}</ul></div>` : ''}
  ${!w.length && ID[i] < 0 ? `<div class="wk nwk"><p>${tr('أعمال هذا القسم تنزل قريب.', 'Work for this section is coming soon.')}</p></div>` : ''}
- <div class="nx"><button type="button" class="${S[n][2][0]}" data-i="${n}"><small>${tr('القسم التالي', 'Next')}</small><b>${nm(n)}</b>${art(n)}</button><button type="button" class="pv2" data-i="${p}">${tr('السابق', 'Previous')}: ${nm(p)}</button></div></div>`;
+ <div class="nx"><button type="button" class="${S[n][2][0]}" data-i="${n}"><small>${tr('القسم التالي', 'Next')}</small><b>${nm(n)}</b>${art(n)}</button><button type="button" class="pv2" data-i="${p}">${tr('السابق', 'Previous')}: ${nm(p)}</button>${NEXT.html(i, n)}</div></div>`;
     if (old) PG.scrollTop = 0;
     cv = null;
     $('px').onclick = () => shut();
@@ -905,6 +905,7 @@
         };
       const act = () => {
         CASES.mount(PG, w, i);
+        NEXT.mount();
         // في عوالم الأعمال هذي كلها تحت المشاهد وما تنشاف وقت الفتح
         if (!calm && !sw) rise('figure,.ic h3,.ic li,.wk h3,.wk .cz-row:nth-of-type(-n + 2)', 2);
       };
@@ -2320,7 +2321,8 @@
       );
     }
   };
-  const close = () => {
+  // now: بدون حركة، لما تكون الشاشة مغطاة
+  const close = (now) => {
     if (cur < 0) return;
     drop();
     wake();
@@ -2341,7 +2343,7 @@
       }
     };
     (li.querySelector('.lk') || back)?.focus({ preventScroll: true });
-    if (calm) end();
+    if (calm || now) end();
     else {
       const a = PG.animate(
         [
@@ -2356,6 +2358,10 @@
         a.cancel();
       };
     }
+  };
+  LAB.leave = () => {
+    pushed = false;
+    close(true);
   };
   const shut = () => {
     if (pushed) {

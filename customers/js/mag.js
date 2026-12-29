@@ -26,28 +26,63 @@ if (!calm) {
     // وقفات نبيل [مكان وجهه بالعرض، أعلى شعره بالطول، حجمه]. العرض بالعربي، والإنجليزي ينعكس
     POS = [
       [0.13, 0.43, 1.15],
-      [0.87, 0.4, 1.15],
+      [0.5, 0.55, 1.2],
       [0.5, 0.09, 0.62],
       [0.5, 0.5, 1.25],
+      [0.5, 1.15, 1.25], // الختام: نبيل ينزل ويترك المكان لأعماله
     ],
     BIG = [
       [0.24, 0.2, 1.4],
       [0.76, 0.2, 1.4],
       [0.5, 0.115, 0.78],
       [0.5, 0.49, 1.3],
+      [0.5, 1.15, 1.3],
+    ],
+    // جوال مقلوب بالعرض: الكلام في جهة ونبيل في الجهة الثانية
+    LOW = [
+      [0.2, 0.2, 1.3],
+      [0.84, 0.2, 1.3],
+      [0.5, 0.17, 0.6],
+      [0.26, 0.34, 1.15],
+      [0.5, 1.15, 1.3],
     ],
     cl = (v) => Math.max(0, Math.min(1, v)),
     io = (v) => ((v = cl(v)), v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2),
     sm = (v) => ((v = cl(v)), v * v * v * (v * (v * 6 - 15) + 10));
+  // التنقل: السابق في بداية السطر، والتالي في آخره، وبينهم علامة لكل صفحة تفتحها على طول
+  const NAR = document.createElement('div');
+  NAR.className = 'nar';
+  NAR.setAttribute('role', 'group');
+  NAR.setAttribute('aria-label', 'صفحات من أنا / About pages');
+  NAR.innerHTML =
+    '<button class="ar" type="button" aria-label="الصفحة السابقة / Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="tk">' +
+    S.map((_, i) => `<button type="button" aria-label="صفحة ${i + 1} من ${PN} / Page ${i + 1} of ${PN}"></button>`).join('') +
+    '</div><button class="ar" type="button" aria-label="الصفحة التالية / Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>';
+  V.firstElementChild.append(NAR);
+  const [PV, NX] = NAR.querySelectorAll('.ar'),
+    TK = [...NAR.querySelectorAll('.tk button')];
+  // على الغلاف (0) التالي بس، وبعد آخر صفحة السابق بس
+  const mark = (i) => {
+    PV.setAttribute('aria-disabled', i <= 1);
+    NX.setAttribute('aria-disabled', i >= PN);
+    TK.forEach((b, j) => (j + 1 == i ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+  };
   // كل كلمة لحالها عشان تضوي بدورها
   for (const e of V.querySelectorAll('.nls [data-ar],.nls [data-en]')) {
-    const w = e.textContent.split(' ');
-    e.textContent = '';
-    w.forEach((t, i) => {
-      const m = document.createElement('em');
-      m.textContent = t;
-      e.append(m, i < w.length - 1 ? ' ' : '');
-    });
+    // نصوص about.js مركبة من قطع بأحجام مختلفة، فنقسم كل قطعة في مكانها
+    const T = [],
+      tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    while (tw.nextNode()) if (tw.currentNode.data.trim()) T.push(tw.currentNode);
+    for (const x of T) {
+      const w = x.data.trim().split(/\s+/),
+        f = document.createDocumentFragment();
+      w.forEach((t, i) => {
+        const m = document.createElement('em');
+        m.textContent = t;
+        f.append(m, i < w.length - 1 ? ' ' : '');
+      });
+      x.replaceWith(f);
+    }
   }
   let E = [],
     P = [],
@@ -71,9 +106,9 @@ if (!calm) {
     W = V.clientWidth;
     G = V.firstElementChild.offsetHeight;
     pw = H.offsetWidth;
-    home = [(W - pw) / 2, (G - pw * 1.6) / 2 + (W > 860 ? 22 : -6), 1];
+    home = [(W - pw) / 2, (G - pw * 1.6) / 2 + (roomy.matches ? 22 : -6), 1];
     back = [(W - pw * 1.05) / 2, G / 2 - pw * 0.5, 1.05];
-    P = S.map((s) => (W > 860 ? BIG : POS)[s.dataset.l - 1]).map(([x, y, s]) => [(ar() ? x : 1 - x) * W - 0.5 * pw * s, Math.max(y * G, 80) - 0.22 * pw * s, s]);
+    P = S.map((s) => (flat.matches ? LOW : roomy.matches ? BIG : POS)[s.dataset.l - 1]).map(([x, y, s]) => [(ar() ? x : 1 - x) * W - 0.5 * pw * s, Math.max(y * G, 80) - 0.22 * pw * s, s]);
     E = S.map((s) => [...s.querySelectorAll(ar() ? '[data-ar] em' : '[data-en] em')]);
     const s0 = st < 0 ? 0 : st;
     to(s0, -1e9);
@@ -87,6 +122,7 @@ if (!calm) {
   const to = (i, n) => {
     st = i;
     t0 = n;
+    mark(i);
     from = now.slice();
     const t = i > 0 && i <= PN ? P[i - 1] : back;
     DUR = (now[3] > 0.5) == (i > 0 && i <= PN) ? 1150 : 2300; // فتح الشعار وقفله أهدى
@@ -204,6 +240,7 @@ if (!calm) {
       SO[i] = me ? (d > 0 ? 1 : SO[i] < 0.02 ? 0 : SO[i]) : Math.max(0, SO[i] - 0.09);
       s.style.opacity = SO[i].toFixed(3);
       s.style.visibility = SO[i] ? '' : 'hidden';
+      ABOUT.show(i, me && d > 0);
       if (me)
         E[i].forEach((m, j) => {
           const u = cl((d - j * (i ? STEP : 155)) / 380),
@@ -268,6 +305,15 @@ if (!calm) {
     scrollTo({ top: Math.round(scrollY + r.top + ((r.height - G) * i) / (PN + 1)), behavior: 'instant' });
     to(i, performance.now());
   };
+  PV.onclick = () => st > 1 && step(-1);
+  NX.onclick = () => st < PN && step(1);
+  TK.forEach((b, j) => (b.onclick = () => j + 1 != st && step(j + 1 - st)));
+  NAR.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key] * (ar() ? 1 : -1);
+    if (!d) return;
+    e.preventDefault();
+    (d > 0 ? NX : PV).click();
+  });
   const can = (d) => pin() && st + d >= 0 && st + d <= PN + 1;
   let ty = null, // بداية السحبة، و null يعني خلصت أو تركناها للمتصفح
     done = false;

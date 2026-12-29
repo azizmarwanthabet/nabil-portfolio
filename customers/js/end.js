@@ -10,15 +10,16 @@
     drawn = calm;
   const data = () => {
     const tl = ME.tel || (SITE.on ? '' : ME.wa);
-    if ($('tel')) $('tel').textContent = (tl || tr('اتصال', 'Call')).replace(/^967/, '').replace(/(\d{3})(\d{3})(\d+)/, '$1 $2 $3');
+    if ($('tel')) $('tel').textContent = (tl || tr('اتصال', 'Call')).replace(/^967(\d{3})(\d{3})(\d+)/, '+967 $1 $2 $3');
     const u = {
       wa: `https://wa.me/${ME.wa}?text=${encodeURIComponent(tr(...SITE.msg))}`,
       tel: tl && 'tel:+' + tl,
-      fb: ME.fb && 'https://facebook.com/' + ME.fb,
+      fb: ME.fb && 'https://www.facebook.com/' + ME.fb,
       tt: ME.tt && 'https://www.tiktok.com/@' + ME.tt,
       be: ME.be && 'https://www.behance.net/' + ME.be,
       tg: ME.tg && 'https://t.me/' + ME.tg,
-      ig: ME.ig && 'https://instagram.com/' + ME.ig,
+      ig: ME.ig && 'https://www.instagram.com/' + ME.ig,
+      x: ME.x && 'https://x.com/' + ME.x,
       mail: ME.mail && 'mailto:' + ME.mail,
     };
     for (const a of U.querySelectorAll('a')) {
@@ -42,7 +43,7 @@
   };
   const lay = () => {
     const o = $('eln').getBoundingClientRect(), // الخط يتحرك مع محتوى القسم، فالقياس منه
-      big = innerWidth > 860,
+      big = innerWidth > 860 || flat.matches,
       // مربع القلم اللي على يمين الشعار، بإحداثيات الشعار 234.6 و95.2
       P = [mid(G, o, (234.6 - 30) / 212, (95.2 - 42) / 82), ...L.map((l) => mid(l.querySelector('.nd'), o))];
     let d = `M${P[0].map((v) => v.toFixed(1))}`;
@@ -68,7 +69,9 @@
     U.classList.add('pre');
     new IntersectionObserver(
       (e, ob) => {
-        if (!e[0].isIntersecting) return;
+        // القسم أطول من شاشتين على الجوال المقلوب، فنصه ما يظهر أبداً مرة وحدة
+        const r = e.at(-1);
+        if (r.intersectionRatio < 0.5 && r.intersectionRect.height < innerHeight * 0.5) return;
         ob.disconnect();
         lay();
         const t0 = performance.now(),
@@ -85,12 +88,13 @@
         };
         requestAnimationFrame(f);
       },
-      { threshold: 0.5 },
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     ).observe(F);
   }
   lay();
   document.fonts && document.fonts.ready.then(lay);
   new ResizeObserver(lay).observe(F);
+  F.addEventListener('lay', lay); // ask.js: مكان الأيقونات تغير
   addEventListener('lang', () => {
     data();
     lay();

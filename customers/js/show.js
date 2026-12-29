@@ -66,6 +66,10 @@ const SHOW = (() => {
     U = [], // بداية كل مشروع
     D = [], // طول الوقفات داخله
     K = [], // عدد الوقفات
+    ST = [], // كل الوقفات بالترتيب: كل مشروع، والتصاميم اللي داخله
+    arr = null, // سهم السابق وسهم التالي
+    aim = 0, // الوقفة اللي طلبها آخر سهم، ومتى
+    aimT = -1e9,
     wn = 'book',
     Wd = null,
     ss_ = null,
@@ -87,7 +91,7 @@ const SHOW = (() => {
     tilt = new Map(),
     now = -1,
     ink_ = -2;
-  const phone = () => VW <= 760;
+  const phone = () => VW <= 760 && !flat.matches;
   // الأجهزة البطيئة والجوالات: مشاهد أقل جاهزة في الذاكرة. الشكل والحركة ما يتغيرون
   let slow = 0,
     light = false;
@@ -103,7 +107,7 @@ const SHOW = (() => {
     if (w === undefined) (cv.font = font + ' ' + fam), seenW.set(k, (w = cv.measureText(s).width));
     return w;
   };
-  const fit = (words, sub, nw, T, under, m, max) => {
+  const fit = (words, sub, nw, T, under, m, max, mid) => {
     const sf = Math.max(16, Math.min(21, VW * 0.013)),
       tight = ar() ? 0 : 0.035,
       lh = ar() ? 1.42 : 1.08,
@@ -122,7 +126,7 @@ const SHOW = (() => {
         if (x && x + sp + w > (W / fs) * 0.98) (n++, (x = w));
         else x += (x ? sp : 0) + w;
       }
-      if (n * lh * fs + mh <= T.h && Math.max(...ws) * fs <= W * 0.98) break;
+      if (n * lh * fs + (mid ? 54 : mh) <= T.h + (mid ? H * 0.06 : 0) && Math.max(...ws) * fs <= W * 0.98) break;
     }
     return +fs.toFixed(1);
   };
@@ -254,7 +258,7 @@ const SHOW = (() => {
     if (!Wd || Wd.under) view.querySelector('.sh-bgs').append(bg);
     else el.prepend(bg);
     view.querySelector('.sh-ss').append(el);
-    t.firstChild.style.fontSize = fit(words, tr(...w.t), w.nw, T, v == 1 || m || !!Wd?.stack, m, v == 1 ? 150 : Wd?.big ? 300 : 210) + 'px';
+    t.firstChild.style.fontSize = fit(words, tr(...w.t), w.nw, T, v == 1 || m || !!Wd?.stack, m, v == 1 ? 150 : Wd?.big ? 300 : 210, !!Wd?.center && !m) + 'px';
     if (isWall) for (const s of Q) s.f = s.e.firstChild;
     const sc = { i, el, bg, Q, sheet, page, look: o, T, h: t.firstChild, t: 0, wall: isWall, W: [...t.querySelectorAll('.sh-w > span')], btn: t.firstChild.firstChild, w: Pw };
     Wd?.dress?.(sc, geo);
@@ -445,6 +449,7 @@ const SHOW = (() => {
     const away = p > START + 0.004;
     if (hr && hr.off !== away) hr.classList.toggle('off', (hr.off = away));
     if (on != box.on) box.classList.toggle('sh-top', (box.on = on));
+    arrows(on && p >= -0.62 && ST.length > 1);
     for (const s of Sc) if (s) draw(s);
     // افتتاحية القسم تتراجع بعمق والمشروع الأول يدخل فوقها
     if (hr) {
@@ -501,6 +506,33 @@ const SHOW = (() => {
     }
     glide(at(j), 4);
   };
+  // ===== السابق والتالي: على نفس الوقفات ونفس الحركة حق السحب =====
+  const NEAR = HOLD + 0.02,
+    here = () => {
+      const x = ((gl ? gl.to : sy) - top0) / L;
+      return ST.find((s) => Math.abs(s - x) < NEAR) ?? x;
+    },
+    hop = (d) => {
+      off();
+      // ضغطات متتابعة: كل ضغطة تصميم، حتى لو الحركة ما خلصت
+      const x = performance.now() - aimT < 900 ? ST[aim] : here(),
+        i = d > 0 ? ST.findIndex((s) => s > x + 0.01) : ST.findLastIndex((s) => s < x - 0.01);
+      if (i < 0) return;
+      aim = i;
+      aimT = performance.now();
+      glide(top0 + ST[i] * L);
+    },
+    // تظهر مع التصاميم بس، والسهم يبهت عند أول تصميم وآخر تصميم
+    arrows = (show) => {
+      if (!arr) return;
+      if (arr.on !== show) arr.classList.toggle('on', (arr.on = show));
+      if (!show) return;
+      const x = here();
+      [x <= ST[0] + 0.01, x >= ST.at(-1) - 0.01].forEach((o, k) => {
+        const b = arr.children[k];
+        if (b.o !== o) b.setAttribute('aria-disabled', (b.o = o));
+      });
+    };
   const frame = (t) => {
     raf = 0;
     if (!box?.isConnected) return;
@@ -571,8 +603,7 @@ const SHOW = (() => {
       last = U[N - 1] + D[N - 1];
     if (x < 0.1 || x > last) return;
     // أقرب وقفة مع اتجاه الزائر
-    const S = [0];
-    for (let i = 0; i < N; i++) for (let k = 0; k <= K[i]; k++) S.push(U[i] + (K[i] ? (D[i] * k) / K[i] : 0));
+    const S = [0, ...ST];
     const hi = S.find((s) => s >= x),
       lo = S.findLast((s) => s <= x),
       f = (x - lo) / (hi - lo || 1),
@@ -603,6 +634,7 @@ const SHOW = (() => {
       },
       { passive: true },
     );
+  for (const n of ['wheel', 'touchmove']) PG.addEventListener(n, () => (aimT = -1e9), { passive: true });
   // الزائر دائماً أهم من الحركة: أي لفة أو مفتاح يوقف الانتقال فوراً
   for (const n of ['wheel', 'keydown'])
     PG.addEventListener(
@@ -624,6 +656,8 @@ const SHOW = (() => {
     D = K.map((k) => k * (Wd?.len || 0.6));
     U = [];
     D.reduce((u, d) => (U.push(u), u + d + 1), 1);
+    ST = U.flatMap((u, i) => Array.from({ length: K[i] + 1 }, (_, k) => u + (K[i] ? (D[i] * k) / K[i] : 0)));
+    aimT = -1e9;
     end = U[N - 1] + D[N - 1] + H / L;
     PG.style.setProperty('--H', H + 'px');
     box.h = end * L + H;
@@ -688,6 +722,13 @@ const SHOW = (() => {
     hr = root.querySelector('.hr');
     if (hr) (hr.M = hr.querySelector('.mo')), (hr.A = hr.querySelector('.art')), (hr.X = hr.querySelector('.hx'));
     root.querySelector('.cue')?.addEventListener('click', () => jump(0));
+    arr = document.createElement('div');
+    arr.className = 'sh-ar';
+    arr.setAttribute('role', 'group');
+    arr.setAttribute('aria-label', tr('التنقل بين التصاميم', 'Browse the designs'));
+    arr.innerHTML = [tr('التصميم السابق', 'Previous design'), tr('التصميم التالي', 'Next design')].map((t) => `<button type="button" aria-label="${t}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.500 3.500 12 9l-5.500 5.500"/></svg></button>`).join('');
+    [...arr.children].forEach((b, k) => (b.onclick = () => hop(k ? 1 : -1)));
+    root.querySelector('.pb')?.lastElementChild.before(arr);
     fam = getComputedStyle(PG).fontFamily;
     size();
     const me = box;
