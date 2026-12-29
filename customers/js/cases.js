@@ -152,11 +152,26 @@ const CASES = (() => {
     if (SHOW.on()) return SHOW.html(W, B.map((b) => ({ name: b.g >= 0 && B.length > 1 ? tr(GROUPS[b.g][2], GROUPS[b.g][3]) : '', L: b.L })));
     return `<div class="cz-all"><h3>${tr('من أعمال نبيل', 'Work by Nabil')}</h3>${B.map((b) => (b.g >= 0 && B.length > 1 ? `<h3 class="cz-g">${tr(GROUPS[b.g][2], GROUPS[b.g][3])}</h3>` : '') + layout(b.L)).join('')}</div>`;
   };
+  // صورة انقطع تحميلها: نعيد نفس الرابط 3 مرات، بعدها البديل من صفحته وله 3 مرات، وبعدها نوقف.
+  // العدد محسوب لكل صورة ويبدأ من جديد مرة وحدة بس، عند البديل، فما فيه إعادة بلا نهاية
+  const WAIT = [500, 1500, 4000],
+    tries = new WeakMap();
   addEventListener(
     'error',
     (e) => {
       const m = e.target;
-      if (m?.tagName != 'IMG' || !m.dataset.im) return;
+      if (m?.tagName != 'IMG' || !(m.dataset.im || 'pic' in m.dataset || tries.has(m)) || !m.getAttribute('src')) return;
+      const n = tries.get(m) || 0;
+      if (n < WAIT.length) {
+        tries.set(m, n + 1);
+        // لون الانتظار يبقى لين تنجح أو تخلص المحاولات
+        e.stopPropagation();
+        setTimeout(() => m.isConnected && m.setAttribute('src', m.getAttribute('src')), WAIT[n]);
+        return;
+      }
+      if (!m.dataset.im) return;
+      tries.set(m, 0);
+      e.stopPropagation();
       // right/bottom: في العربي المتصفح يتجاهل left لو الجهتين محددة
       m.style.cssText = m.dataset.c && m.dataset.c + ';right:auto;bottom:auto';
       m.removeAttribute('srcset');
