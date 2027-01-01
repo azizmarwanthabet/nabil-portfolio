@@ -1,5 +1,7 @@
-/* قسم «أفضل أعمالي». المنطق في js/best.js والقائمة في js/looks.js */
+/* قسم «بعض أعمالي». المنطق في js/best.js والقائمة في js/looks.js */
 #best {
+  --hz: 60%; /* خط الماء */
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -9,7 +11,7 @@
   min-height: 420px;
   padding: 104px 0 40px;
   /* يبدأ بلون اللي قبله ويخلص بلون اللي بعده */
-  background: linear-gradient(#050608, #0b0b0e 16%, #0b0b0e 84%, var(--night));
+  background: linear-gradient(#050608, #1d1e22 38%, #1d1e22 var(--hz), #0b0b0e var(--hz), #0b0b0e 90%, var(--night));
   color: #f4efe4;
   text-align: center;
 }
@@ -20,15 +22,21 @@
   font-weight: var(--w-title);
   line-height: 1.35;
 }
+.bs-h {
+  position: absolute;
+  top: var(--hz);
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(255 255 255/0.08), rgb(255 255 255/0.3) 50%, rgb(255 255 255/0.08));
+}
 .bs-s {
   position: relative;
   flex: 1;
   align-self: stretch;
   min-height: 0;
-  /* تحته مكان تلميح السحب: 54 طوله، والباقي مسافة فوقه وتحته */
-  margin: clamp(6px, 1.6svh, 20px) 0 68px;
+  margin: 8px 0 0;
   overflow: hidden;
-  perspective: 1400px;
   touch-action: pan-y;
   cursor: grab;
   user-select: none;
@@ -38,25 +46,99 @@
 .bs-g * {
   cursor: grabbing !important;
 }
-.bs-w {
+/* العمل وانعكاسه: الاثنين أسفلهم على خط الماء (--y)، والانعكاس مقلوب من js */
+.bs-x {
   position: absolute;
-  top: 50%;
-  inset-inline-start: 50%;
+  bottom: calc(100% - var(--y));
+  left: 50%;
   min-height: 0;
   padding: 0;
   border: 0;
   background: none;
   aspect-ratio: var(--ar);
-  transform: translate3d(0, -50%, 0);
-  will-change: transform, opacity;
+  transform-origin: 50% 100%;
+  will-change: transform;
   -webkit-tap-highlight-color: transparent;
 }
-.bs-w .cz-p {
+.bs-m,
+.bs-m::after,
+.bs-o {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* الماء فوق الانعكاس: يبان منه 35% عند الخط ويختفي لتحت */
+.bs-m {
+  isolation: isolate;
+}
+.bs-m::after {
+  content: '';
+  z-index: 11;
+  top: var(--y);
+  background: linear-gradient(rgb(11 11 14/0.65), rgb(11 11 14/0.93) 55%, #0b0b0e);
+}
+/* الدوائر: نصها اللي على الماء بس. ونهايتها حد تلميح السحب (hint.js): تحتها مكانه على آخر الانعكاس، 54 طوله والباقي مسافة */
+.bs-o {
+  bottom: 66px;
+  clip-path: inset(calc(var(--y) + 1px) 0 0);
+}
+.bs-o > div {
+  position: absolute;
+  top: var(--y);
+  left: 50%;
+}
+.bs-o i {
+  position: absolute;
+  left: -50%;
+  width: 100%;
+  aspect-ratio: 7;
+  margin-top: -7.14%;
+  box-sizing: border-box;
+  border: 1px solid #d9dbe0;
+  border-radius: 50%;
+  opacity: 0;
+}
+/* الطفو: 3px فوق وتحت ودرجة ميلان، ولكل عمل إيقاعه. الانعكاس مقلوب فيتحرك عكسه */
+.bs-f {
+  display: block;
+  translate: 0 5px;
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bs-f {
+    animation: bs-up calc(3.1s + var(--k) * 0.37s) ease-in-out calc(var(--k) * -1.7s) infinite alternate paused, bs-tilt calc(4.3s + var(--k) * 0.53s) ease-in-out calc(var(--k) * -2.3s) infinite alternate paused;
+  }
+  .bs-on .bs-f {
+    animation-play-state: running;
+  }
+}
+@keyframes bs-up {
+  from {
+    translate: 0 2px;
+  }
+  to {
+    translate: 0 8px;
+  }
+}
+@keyframes bs-tilt {
+  from {
+    rotate: -1deg;
+  }
+  to {
+    rotate: 1deg;
+  }
+}
+.bs-x .cz-p {
   width: 100%;
   background: #1b1b20;
-  border-radius: 14px !important;
 }
-.bs-w img {
+.bs-x .cz-p > i {
+  position: absolute;
+  inset: 0;
+  background: #0b0b0e;
+  opacity: 0;
+}
+.bs-x img {
   pointer-events: none;
   -webkit-user-drag: none;
 }
@@ -66,7 +148,7 @@
 .bs-w:focus-visible {
   outline: 2px solid #f4efe4;
   outline-offset: 5px;
-  border-radius: 14px;
+  border-radius: 6px;
 }
 .bs-n {
   flex: none;
@@ -108,16 +190,36 @@
 /* الجوال: فوق شريط التنقل السفلي */
 @media (max-width: 760px) and (min-height: 501px), (max-width: 760px) and (orientation: portrait) {
   #best {
-    padding: calc(76px + env(safe-area-inset-top, 0px)) 0 calc(100px + env(safe-area-inset-bottom, 0px));
+    padding: calc(76px + env(safe-area-inset-top, 0px)) 0 calc(92px + env(safe-area-inset-bottom, 0px));
   }
   .dk a {
     min-width: 0;
     white-space: nowrap;
   }
 }
+/* جوال قصير: الاسم والنوع في سطر، والماء ياخذ الباقي */
+@media (max-width: 760px) and (max-height: 760px) and (orientation: portrait) {
+  .bs-n {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    column-gap: 10px;
+  }
+  .bs-a {
+    min-height: 48px;
+    margin-top: 8px;
+  }
+}
+@media (max-width: 760px) and (max-height: 700px) and (orientation: portrait) {
+  #best {
+    --hz: 57%;
+  }
+}
 /* جوال مقلوب: العنوان والاسم والزر أصغر */
 @media (max-height: 500px) and (orientation: landscape) {
   #best {
+    min-height: 340px;
     padding: 56px 0 12px;
   }
   #best h2 {
@@ -129,6 +231,9 @@
   }
   .bs-s {
     margin: 4px 0;
+  }
+  .bs-o {
+    bottom: 0;
   }
   .bs-a {
     min-height: 48px;

@@ -131,11 +131,11 @@ const HINT = (() => {
     for (const o of roots) {
       // الشريط الثابت مقاسه غير مقاس اللي داخله
       if (!o || (!near(o) && !o.querySelector('.dk') && !o.matches('.wbar'))) continue;
-      for (const e of [o, ...o.querySelectorAll('.dk,.wbar,.bs-s,button,a,input,.sh-o')])
+      for (const e of [o, ...o.querySelectorAll('.dk,.wbar,.bs-o,button,a,input,.sh-o')])
         // أيقونات صفحة نبيل تسبح طول الوقت، فما تحدد المكان
-        if (e.matches('.dk,.wbar,.bs-s,button,a,input,.sh-o') && !e.closest('#deep') && near(e) && seen(e)) {
+        if (e.matches('.dk,.wbar,.bs-o,button,a,input,.sh-o') && !e.closest('#deep') && near(e) && seen(e)) {
           // كرت كبير أو سطر كامل أرضية مش زر
-          if (e.matches('.dk,.wbar,.bs-s') || tiny(e)) add(e.getBoundingClientRect());
+          if (e.matches('.dk,.wbar,.bs-o') || tiny(e)) add(e.getBoundingClientRect());
         }
       const T = document.createTreeWalker(o, NodeFilter.SHOW_TEXT),
         g = document.createRange();

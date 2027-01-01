@@ -530,7 +530,7 @@ ${W.length > 1 ? `<nav class="cs-nv wbar" aria-label="${tr('التنقل بين 
   };
   addEventListener('popstate', (e) => {
     const j = e.state?.cs;
-    // الرجوع أو التقدم لعمل مفتوح من «أفضل أعمالي»
+    // الرجوع أو التقدم لعمل مفتوح من «بعض أعمالي»
     if (j >= 0 && C.hidden && e.state.best >= 0) return BEST.again(e.state);
     if (!C.hidden && !(j >= 0)) hide();
     else if (j >= 0 && C.hidden && e.state.pg == sec && !$('pg').hidden) {

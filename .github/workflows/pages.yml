@@ -30,8 +30,8 @@ jobs:
           sparse-checkout: customers
 
       # Only in this temporary copy: the site is static and does not use these
-      - name: Leave out the old Cloudflare files
-        run: rm -f customers/worker.js customers/wrangler.jsonc
+      - name: Leave out the Cloudflare and Netlify files
+        run: rm -f customers/worker.js customers/wrangler.jsonc customers/_headers
 
       - name: Set up Pages
         uses: actions/configure-pages@v6

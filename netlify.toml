@@ -1,0 +1,18 @@
+# Netlify serves the customers folder as it is: no build command
+[build]
+  publish = "customers"
+  # Exit 0 skips the deploy: a push that does not touch the site costs no production deploy.
+  # Without an earlier deploy both values are the same, so the first one always runs.
+  ignore = '[ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- customers netlify.toml'
+
+# Old Cloudflare files, not part of the site (pages.yml leaves them out on GitHub Pages)
+[[redirects]]
+  from = "/worker.js"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/wrangler.jsonc"
+  to = "/404.html"
+  status = 404
+  force = true

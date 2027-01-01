@@ -21,7 +21,7 @@ const SECTIONS = [
     id: 'best',
     veil: '#0b0b0e',
     nav: { n: 2, t: ['الأعمال', 'Works'], svg: '<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3.500 7.500v9M20.500 7.500v9"/>' },
-    find: [['أفضل أعمالي', 'My best work'], ['ستة أعمال مختارة', 'Six selected works'], 'star', 'افضل اعمالي احسن اعمال مختارة مميزة best work works top selected'],
+    find: [['بعض أعمالي', 'Some of my work'], ['ستة أعمال مختارة', 'Six selected works'], 'star', 'بعض افضل اعمالي احسن اعمال مختارة مميزة best work works top selected'],
   },
   {
     id: 'summary',
@@ -32,7 +32,7 @@ const SECTIONS = [
   {
     id: 'skills',
     veil: '#e1e1e1',
-    nav: { n: 3, t: ['مهاراتي', 'My work'], svg: '<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/>' },
+    nav: { n: 3, t: ['مهاراتي', 'Skills'], svg: '<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/>' },
     find: [['مهاراتي', 'My work'], null, 'grid', 'مهارتي اعمالي اعمال كل المهارات مهارات اقسام خدمات معرض all skills services work portfolio'],
   },
   { id: 'end', veil: '#0c0d10', nav: { n: 4, t: ['تواصل معنا', 'Contact'], svg: '<path d="M4 5h16v11H11l-5 4v-4H4zM8 10.500h8"/>' } },

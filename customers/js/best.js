@@ -1,8 +1,9 @@
-// قسم «أفضل أعمالي»: ستة أعمال مختارة تمشي بهدوء وبدون نهاية، واللي في الوسط يفتح صفحة مشروعه (cases.js).
+// قسم «بعض أعمالي»: ستة أعمال مختارة تطفو على ماء غامق وتمشي بهدوء وبدون نهاية، واللي في الوسط يفتح صفحة مشروعه (cases.js).
 // القائمة في looks.js (BEST_WORKS) والتصميم في css/best.css
 const BEST = (() => {
   const box = $('best'),
     CALM = 0.13, // السرعة الهادية: عمل كل ثمان ثواني تقريباً
+    SIDE = 0.6, // حجم الأعمال اللي على الأطراف
     lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
     mix = (a, b, t) => a + (b - a) * t;
   // كل تصميم: قسمه i، وعمله j داخل القسم، ورقمه n، وقطعته q
@@ -30,12 +31,15 @@ const BEST = (() => {
   const N = L.length;
 
   const say = (o) => [tr(...o.name), tr(S[o.i][0], S[o.i][1])];
-  box.innerHTML = `<h2 id="bs-t"><span data-ar>أفضل أعمالي</span><span data-en>My best work</span></h2>
-<div class="bs-s" role="group">${L.map((o, k) => `<button type="button" class="bs-w" data-i="${k}" tabindex="-1" style="--ar:${o.q.ar.toFixed(5)}"></button>`).join('')}</div>
+  box.innerHTML = `<h2 id="bs-t"><span data-ar>بعض أعمالي</span><span data-en>Some of my work</span></h2>
+<i class="bs-h" aria-hidden="true"></i>
+<div class="bs-s" role="group"><div class="bs-m" aria-hidden="true">${L.map((o) => `<div class="bs-x" style="--ar:${o.q.ar.toFixed(5)}"></div>`).join('')}</div><div class="bs-o" aria-hidden="true"><div><i></i><i></i><i></i></div></div>${L.map((o, k) => `<button type="button" class="bs-x bs-w" data-i="${k}" tabindex="-1" style="--ar:${o.q.ar.toFixed(5)}"></button>`).join('')}</div>
 <p class="bs-n"><b></b><small></small></p>
 <a class="bs-a" href="#skills"><span data-ar>شوف كل الأعمال</span><span data-en>See all works</span></a>`;
   const stage = box.querySelector('.bs-s'),
-    B = [...stage.children],
+    B = [...stage.querySelectorAll('.bs-w')],
+    X = [...stage.querySelectorAll('.bs-m > *')], // انعكاس كل عمل
+    ring = stage.querySelector('.bs-o > *'), // الدوائر على الماء
     cap = box.querySelector('.bs-n');
   let VW = 1,
     gap = 1, // المسافة بين كل عمل والثاني
@@ -50,25 +54,30 @@ const BEST = (() => {
     drag = null,
     slid = false, // آخر لمسة كانت سحب
     mid = -1,
+    came = 0, // آخر عمل وصل الوسط
+    waves = [],
     raf = 0,
     last = 0;
   const near = (x = p) => ((Math.round(x) % N) + N) % N,
     idle = () => !seen || document.hidden || COV.on || !$('cs').hidden || !$('fd').hidden || !$('sv').hidden;
 
-  // ===== المقاسات: العرض الأساسي من الشاشة، وما شي يطلع أطول من مكانه =====
+  // ===== المقاسات: كل الأعمال واقفة على خط الماء (.bs-h)، وما شي يوصل للعنوان =====
   const size = () => {
     VW = stage.clientWidth;
-    const H = stage.clientHeight - 12,
+    const y = box.querySelector('.bs-h').offsetTop - stage.offsetTop,
       m = VW <= 760;
-    gap = VW * (m ? 0.58 : 0.205);
+    stage.style.setProperty('--y', y + 'px');
+    let max = 0;
     L.forEach((o, k) => {
-      const ar = o.q.ar,
-        // العمل العريض ياخذ عرض أكثر شوي، فما يبان صغير جنب الطويل
-        w = Math.round(Math.min(VW * (m ? (ar > 1.2 ? 0.68 : 0.62) : ar > 1.2 ? 0.25 : 0.19), H * ar, CASES.native(o.q)));
-      o.w = w;
-      B[k].style.width = w + 'px';
-      B[k].style.marginInlineStart = -w / 2 + 'px';
+      o.w = Math.round(Math.min(VW * (m ? 0.66 : 0.3), (y - 8) * o.q.ar, CASES.native(o.q)));
+      max = Math.max(max, o.w);
+      for (const e of [B[k], X[k]]) {
+        e.style.width = o.w + 'px';
+        e.style.marginLeft = -o.w / 2 + 'px';
+      }
     });
+    // الجار أصغر (SIDE) فما يلمس اللي في الوسط، واللي يلف من طرف لطرف يكون برا الشاشة
+    gap = Math.max(max * (0.5 + SIDE / 2) + (m ? 12 : 44), (VW / 2 + (max * SIDE) / 2 + 24) / (N / 2));
     draw();
   };
   const label = () => {
@@ -76,6 +85,14 @@ const BEST = (() => {
     cap.firstChild.textContent = n;
     cap.lastChild.textContent = t;
     if (!calm) for (const e of cap.children) e.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  };
+  // ثلاث دوائر خفيفة تنتشر على الماء تحت العمل لما يوصل الوسط
+  const ripple = (k) => {
+    came = k;
+    ring.style.width = L[k].w * 1.9 + 'px';
+    waves = [...ring.children].map((e, i) =>
+      e.animate([{ transform: 'scale(0.45)', opacity: 0 }, { opacity: 0.34, offset: 0.2 }, { transform: 'scale(1)', opacity: 0 }], { duration: 3200, delay: i * 620, easing: 'cubic-bezier(.2,.6,.4,1)' }),
+    );
   };
   const draw = () => {
     const s = ar() ? -1 : 1;
@@ -85,13 +102,22 @@ const BEST = (() => {
       const a = Math.abs(d),
         u = Math.min(1, a),
         z = u * u * (3 - 2 * u),
-        on = a * gap - L[k].w / 2 < VW / 2 + 20;
-      if (e.on !== on) e.style.visibility = (e.on = on) ? '' : 'hidden';
+        c = 1 - (1 - SIDE) * z,
+        x = (d * gap * s).toFixed(2),
+        on = a * gap - (L[k].w * c) / 2 < VW / 2 + 20;
+      if (e.on !== on) e.style.visibility = X[k].style.visibility = (e.on = on) ? '' : 'hidden';
       if (!on) return;
-      e.style.transform = `translate3d(${(d * gap * s).toFixed(2)}px,-50%,0) rotateY(${(-Math.sign(d) * s * z * 16).toFixed(2)}deg) scale(${(1 - 0.25 * z - 0.05 * lim(a - 1)).toFixed(4)})`;
-      e.style.opacity = (1 - 0.48 * z - 0.14 * lim(a - 1)).toFixed(3);
+      e.style.transform = `translate3d(${x}px,0,0) scale(${c.toFixed(4)})`;
+      X[k].style.transform = `translate3d(${x}px,0,0) scale(${c.toFixed(4)},${(-c).toFixed(4)})`;
+      // الأطراف أغمق: طبقة بلون الماء فوق الصورة وانعكاسها
+      if (e.shade) for (const i of e.shade) i.style.opacity = (0.52 * z).toFixed(3);
+      if (k == came) ring.style.transform = `translate3d(${x}px,0,0)`;
       const i = 10 - Math.round(a * 2);
-      if (e.z !== i) e.style.zIndex = e.z = i;
+      if (e.z !== i) e.style.zIndex = X[k].style.zIndex = e.z = i;
+      if (!calm && ready && k != came && a < 0.03 && Math.abs(v) < 0.8 && !drag?.on && !idle()) {
+        ripple(k);
+        ring.style.transform = `translate3d(${x}px,0,0)`;
+      }
     });
     const m = near();
     if (m == mid) return;
@@ -103,6 +129,13 @@ const BEST = (() => {
     // المربع اللي عليه المؤشر من لوحة المفاتيح يبقى في الوسط
     if (stage.contains(document.activeElement) && document.activeElement != B[m]) B[m].focus({ preventScroll: true });
     label();
+  };
+  // الطفو والدوائر يوقفون مع الباقي
+  const live = () => {
+    const on = !calm && !idle();
+    stage.classList.toggle('bs-on', on);
+    if (!on) waves.forEach((a) => a.cancel()), (waves = []);
+    go();
   };
   const frame = (t) => {
     raf = 0;
@@ -143,7 +176,7 @@ const BEST = (() => {
     if (y !== undefined) scrollTo({ top: y, behavior: 'instant' });
     v = 0;
     rest = 1.6;
-    go();
+    live();
   };
   const open = (k, push = true) => {
     const o = L[k],
@@ -163,6 +196,7 @@ const BEST = (() => {
     v = 0;
     p = k;
     draw();
+    live();
   };
   // زر الرجوع من التواصل: القسم أول، وبعده نفس المشروع
   const again = (s) => {
@@ -242,10 +276,16 @@ const BEST = (() => {
   const load = () => {
     if (ready) return;
     ready = true;
-    L.forEach((o, k) => (B[k].innerHTML = CASES.pc(o.q, 'span', '', Math.max(o.w, 200), false)));
+    L.forEach((o, k) => {
+      // نفس الملف للعمل وانعكاسه
+      const h = `<span class="bs-f" style="--k:${k}">${CASES.pc(o.q, 'span', '', Math.max(o.w, 200), false).replace('</span>', '<i></i></span>')}</span>`;
+      B[k].innerHTML = X[k].innerHTML = h;
+      B[k].shade = [B[k], X[k]].map((e) => e.querySelector('i'));
+    });
+    draw();
   };
   const text = () => {
-    stage.setAttribute('aria-label', tr('أفضل أعمالي، السهمين يمين ويسار للتنقل', 'My best work, use the left and right arrow keys'));
+    stage.setAttribute('aria-label', tr('بعض أعمالي، السهمين يمين ويسار للتنقل', 'Some of my work, use the left and right arrow keys'));
     B.forEach((e, k) => e.setAttribute('aria-label', say(L[k]).join(tr('، ', ', '))));
     mid = -1;
     draw();
@@ -256,15 +296,15 @@ const BEST = (() => {
   COV.io(
     new IntersectionObserver((l) => {
       seen = l.at(-1).isIntersecting;
-      if (seen) go();
+      live();
     }),
     stage,
   );
   new ResizeObserver(size).observe(stage);
   addEventListener('lang', text);
-  document.addEventListener('visibilitychange', go);
+  document.addEventListener('visibilitychange', live);
   // رجع من قسم أو بحث: الحركة تكمل
-  const eye = new MutationObserver(() => go());
+  const eye = new MutationObserver(live);
   for (const id of ['cs', 'pg', 'fd', 'sv']) eye.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
   return { again };
 })();

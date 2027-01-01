@@ -1,0 +1,24 @@
+# Netlify only. GitHub Pages does not read this file.
+# The main Content-Security-Policy is in index.html, so it works on both hosts.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# The name changes with the picture (pf006-5e7966a3.webp): one year
+/data/images/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fixed names: 30 days. To replace one of these sooner, give the new file a new name
+/assets/works/*
+  Cache-Control: public, max-age=2592000
+/assets/video/*
+  Cache-Control: public, max-age=2592000
+/assets/mag/*
+  Cache-Control: public, max-age=2592000
+/assets/img/*
+  Cache-Control: public, max-age=2592000
+/assets/fonts/*
+  Cache-Control: public, max-age=2592000
