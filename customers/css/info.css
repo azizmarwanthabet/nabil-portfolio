@@ -1,0 +1,273 @@
+/* قسم الإنفوجرافيك: الأرقام تكوّن الأعمال نفسها، موزعة مثل صفحة مجلة. المنطق في js/info.js */
+.wk:has(.nf) {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+/* الأعمال فوق افتتاحية القسم من البداية، والموجة تكشفها. ما تاخذ اللمس إلا لما تظهر */
+.shw .wk:has(.nf) {
+  z-index: 4;
+  margin-top: 0;
+}
+.wk > .nf {
+  --bd: calc(112px + env(safe-area-inset-top, 0px));
+  columns: auto;
+  position: relative;
+  color: #f4efe4;
+}
+/* ===== التثبيت: كل مجموعة تدخل ثابتة تحت الموجة (nf-i)، تتمرر، وتثبت عند آخرها لين تعدّي الموجة الجاية (nf-g) =====
+   --vh ارتفاع الشاشة و--wv طول سحبة الموجة و--t مكان آخر المجموعة، كلها من info.js */
+.nf:not(.nf-still) {
+  --vh: 100svh;
+  --wv: 80svh;
+  margin-top: calc(var(--vh) * -1);
+  pointer-events: none;
+}
+.nf:not(.nf-still) .nf-i {
+  position: sticky;
+  top: 0;
+}
+.nf:not(.nf-still) :is(.nf-o, .nf-i) > i,
+.nf-e > i {
+  display: block;
+  height: var(--wv);
+}
+.nf-o + .nf-o,
+.nf-e {
+  margin-top: calc((var(--vh) + var(--wv)) * -1);
+}
+.nf-still .nf-o + .nf-o {
+  margin-top: 0;
+}
+.nf:not(.nf-still) .nf-g {
+  position: sticky;
+  top: var(--t, 0px);
+  box-sizing: border-box;
+  min-height: var(--vh);
+}
+.nf :is(.nf-w.on, .nf-ask) {
+  pointer-events: auto;
+}
+/* نهاية القسم: ثابتة تحت آخر موجة وبعدها تتمرر عادي */
+.nf-e {
+  position: relative;
+  z-index: 5;
+  pointer-events: none;
+}
+#pg .nf-e .af,
+.ugh .nf-e .af {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  min-height: var(--vh);
+  margin-top: 0;
+  padding-top: 64px;
+  background: var(--b);
+  pointer-events: auto;
+}
+/* الخلفية ولوحة الرسم: ثابتة والأعمال تمر فوقها، وما تطلع برا القسم */
+.nf-bk {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.nf-bt {
+  z-index: 2;
+}
+.nf-wv .nf-bc {
+  z-index: 3;
+}
+.nf-st {
+  position: sticky;
+  top: 0;
+  height: var(--vh, 100svh);
+  overflow: hidden;
+  pointer-events: none;
+}
+.nf .sh-bg {
+  will-change: clip-path;
+}
+.nf-c {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* شريط الاسم: بنفس لون الخلفية، والأعمال تمر من تحته */
+.nf-top {
+  position: sticky;
+  top: 0;
+  height: var(--bd);
+  -webkit-mask: linear-gradient(#000 calc(100% - 14px), transparent);
+  mask: linear-gradient(#000 calc(100% - 14px), transparent);
+  pointer-events: none;
+}
+.nf-g {
+  display: flex;
+  flex-direction: column;
+  padding: var(--bd) 0 86px;
+  color: var(--ci);
+}
+/* اسم المجموعة الظاهر في شريط الاسم، والموجة تبدله. وهذا لقارئ الشاشة */
+.nf:not(.nf-still) .nf-g h3 {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  outline: none;
+}
+.nf-top .sh-bg {
+  color: var(--ci);
+}
+.nf-top p,
+.nf-still .nf-g h3 {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 14px;
+  font-size: 19px;
+  font-weight: var(--w-head);
+  line-height: 40px;
+}
+.nf-top p {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(64px + env(safe-area-inset-top, 0px));
+}
+.nf-top p span,
+.nf-g h3 span {
+  margin-inline-start: 6px;
+  font-weight: var(--w-label);
+}
+/* ===== التوزيع: --m العرض على الجوال، و--d على الشاشة العريضة ===== */
+.nf-m,
+.nf-r {
+  display: grid;
+  gap: 8px;
+}
+.nf-m {
+  position: relative;
+  /* الشاشة القصيرة: الكبير يضيق شوي، فيبان مع الصغيرين كاملين فوق الشريط */
+  padding: 0 clamp(14px, (100% - (100svh - 212px) / 1.5) / 2, 11%);
+}
+.nf-c2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+:is(#pg, .ugh) .nf-w {
+  display: block;
+  flex: none;
+  width: var(--m);
+  aspect-ratio: var(--ar);
+  padding: 0;
+  cursor: zoom-in;
+}
+.nf-w .cz-p {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  opacity: 0;
+}
+.nf-still .nf-w .cz-p,
+.nf-w.on .cz-p {
+  opacity: 1;
+}
+#pg .nf-w:focus-visible {
+  outline: 2px solid var(--ci);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+:is(#pg, .ugh) .nf-ask {
+  position: relative;
+  display: block;
+  min-height: 48px;
+  margin: 16px auto 0;
+  padding: 0 22px;
+  border-radius: 16px;
+  background: var(--ci);
+  color: var(--cb);
+  font-size: 16px;
+  font-weight: var(--w-head);
+}
+@media (min-width: 761px) {
+  .nf-m {
+    /* --hw: كم مرة عرض الصف أكبر من ارتفاعه، فما يزيد الصف عن الشاشة */
+    justify-items: center;
+    padding: 0 24px;
+  }
+  .nf-r {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0;
+    width: min(100%, 1240px, 74svh * var(--hw));
+  }
+  .nf-c2 {
+    display: grid;
+    grid-template-columns: 100%;
+    gap: 8px;
+    width: var(--d);
+  }
+  .nf-eq .nf-c2 {
+    display: contents;
+  }
+  :is(#pg, .ugh) .nf-w {
+    width: var(--d);
+  }
+  .nf-top p,
+  .nf-still .nf-g h3 {
+    width: min(100% - 48px, 1240px);
+    margin-inline: auto;
+    padding: 0;
+    font-size: 22px;
+  }
+  /* مجموعة أقصر من الشاشة: في وسطها */
+  .nf-m {
+    margin-top: auto;
+  }
+  .nf-g .nf-ask {
+    margin-bottom: auto;
+  }
+}
+/* بدون حركة: نفس التوزيع بصور عادية */
+.nf-still .nf-g {
+  padding: 0 0 20px;
+  background: var(--cb);
+}
+.nf-still .nf-o:last-of-type .nf-g {
+  padding-bottom: 100px;
+}
+.nf-still .nf-g h3 {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  padding-top: 64px;
+  background: var(--cb);
+}
+.nf-still :is(.nf-st, .nf-top) {
+  display: none;
+}
+/* ===== العارض لهذا القسم: تكبير بإصبعين ===== */
+.cs-lone .sr {
+  position: absolute;
+  opacity: 0;
+}
+.cs-lone .cs-z {
+  touch-action: none;
+}
+.cs-lone .cs-zi .cz-p {
+  transform-origin: 0 0;
+}
+.cs-lone .cs-big .cz-p {
+  cursor: grab;
+}
+/* على الجوال بعرض الشاشة كامل، والتكبير بعده بالإصبعين */
+@media (max-width: 760px) {
+  .cs-lone .cs-zi .cz-p {
+    width: min(100vw - 12px, (100svh - 168px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * var(--ar));
+  }
+}

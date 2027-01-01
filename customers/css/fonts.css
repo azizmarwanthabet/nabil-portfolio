@@ -1,0 +1,94 @@
+/* ===== خطوط الموقع كله. غيّر الخط أو الأوزان من هنا بس =====
+   Almarai للعربي، و Source Sans 3 للإنجليزي والأرقام. كل لغة تاخذ خطها لحالها حتى في السطر المخلوط (unicode-range)
+   المعيار مكتوب في CLAUDE.md */
+:root {
+  --font: 'Almarai', 'Source Sans 3', 'Segoe UI', Tahoma, sans-serif;
+  --w-title: 800; /* العناوين الرئيسية والأرقام الكبيرة */
+  --w-head: 700; /* أسماء المشاريع والأزرار والعناوين الصغيرة */
+  --w-body: 300; /* النص */
+  --w-read: 400; /* النص اللي يصعب قراءته بالخفيف: صغير، أو فوق رمادي أو لون أو صورة */
+  --w-label: 400; /* التسميات */
+}
+@font-face {
+  font-family: 'Almarai';
+  src: url(../assets/fonts/almarai-arabic-300-normal.woff2) format('woff2');
+  font-weight: 300;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Almarai';
+  src: url(../assets/fonts/almarai-arabic-400-normal.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Almarai';
+  src: url(../assets/fonts/almarai-arabic-700-normal.woff2) format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Almarai';
+  src: url(../assets/fonts/almarai-arabic-800-normal.woff2) format('woff2');
+  font-weight: 800;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url(../assets/fonts/source-sans-3-latin-300-normal.woff2) format('woff2');
+  font-weight: 300;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2012-2027, U+202F-204E, U+2050-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url(../assets/fonts/source-sans-3-latin-400-normal.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2012-2027, U+202F-204E, U+2050-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url(../assets/fonts/source-sans-3-latin-700-normal.woff2) format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2012-2027, U+202F-204E, U+2050-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url(../assets/fonts/source-sans-3-latin-800-normal.woff2) format('woff2');
+  font-weight: 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2012-2027, U+202F-204E, U+2050-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* رقم السنين المليان بالأعمال (.nw) بس: شكله ما يتغير */
+@font-face {
+  font-family: 'Seven';
+  src: url(../assets/fonts/alexandria-latin-wght-normal.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
+.dev{display:grid;justify-items:center;gap:16px;padding:28px 0 12px;border-top:1px solid #2a2a2d;color:#f2efe9;text-align:center}
+.dev-k{margin:0;font-size:13px;color:#9c9892}
+.dev-n{margin:0;display:flex;align-items:center;gap:12px;direction:ltr;font-size:clamp(22px,7vw,34px);font-weight:700;line-height:1.5}
+.dev-n i{font-style:normal;font-weight:300;color:#77777c;transition:transform .35s cubic-bezier(.2,.8,.2,1),color .35s}
+.dev-t{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border:1px solid #55555a;border-radius:24px;color:#f2efe9;text-decoration:none;font-size:15px;transition:background .25s,color .25s,border-color .25s}
+.dev-t svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.dev-t b{direction:ltr;font-variant-numeric:tabular-nums}
+.dev-t:hover,.dev-t:active{background:#f2efe9;border-color:#f2efe9;color:#0b0b0e}
+.dev-t:focus-visible{outline:2px solid #f2efe9;outline-offset:3px}
+.dev:hover .dev-n i:first-child{transform:translateX(-7px);color:#f2efe9}
+.dev:hover .dev-n i:last-child{transform:translateX(7px);color:#f2efe9}
+.dev-c{margin:6px 0 0;font-size:12px;color:#8a867f}
+.dev-l{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}
+.dev-t{justify-content:center;padding:0 18px}
+.dev-t svg{flex:none}
+.dev-w{width:48px;padding:0;box-sizing:border-box}
+.dev-w svg{width:24px;height:24px}
+@media (prefers-reduced-motion:reduce){.dev *{transition:none!important}}

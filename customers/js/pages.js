@@ -6,7 +6,7 @@
     SVG = Math,
     ss = (a, b, x) => ((x = Math.min(1, Math.max(0, (x - a) / (b - a)))), x * x * (3 - 2 * x)),
     spg = (t, k = 6, w = 11) => (t <= 0 ? 0 : 1 - Math.exp(-k * t) * Math.cos(w * t));
-  const F9 = 'Alx,sans-serif',
+  const F9 = FONT,
     rr = (x, a, b, c, d, r) => {
       x.beginPath();
       x.roundRect ? x.roundRect(a, b, c, d, r) : x.rect(a, b, c, d);
@@ -27,7 +27,7 @@
       x.arc(a, b, r, 0, 7);
       x.fill();
     },
-    tx = (x, s, a, b, f, c, w = 900) => {
+    tx = (x, s, a, b, f, c, w = 800) => {
       x.fillStyle = c;
       x.textAlign = 'center';
       x.textBaseline = 'middle';
@@ -566,13 +566,13 @@
       const k = 0.5 - 0.5 * Math.cos(t * 1.1);
       if (ar()) {
         const f = 38;
-        x.font = `900 ${f}px ${F9}`;
+        x.font = `800 ${f}px ${F9}`;
         const T = '\u0640',
           u = (x.measureText('عم' + T.repeat(11) + 'ق').width - x.measureText('عم' + T + 'ق').width) / 10,
           n = Math.round(2 + (k * 34) / u);
         tx(x, 'عم' + T.repeat(n) + 'ق', 0, -2, f, '#15161b');
       } else {
-        x.font = `900 34px ${F9}`;
+        x.font = `800 34px ${F9}`;
         const L = 'DEEP',
           g = 17 + k * 17;
         [...L].forEach((c, i) => tx(x, c, (i - 1.5) * g * 1.25, 4, 34, '#15161b'));
@@ -868,13 +868,17 @@
   };
   const fill = (i, fl) => {
     cur = i;
+    REEL.stop();
+    INFO.stop();
     const [k, a, e, A, E] = PGS[i],
       n = (i + 1) % S.length,
       p = (i + S.length - 1) % S.length,
       w = WORKS[k] || [];
     const sw = w.length && SHOW.on(),
-      wd = WORLDS.name(ID[i] < 0 ? '' : k);
-    PG.className = S[i][2][0] + (sw ? ' shw i-' + wd : '');
+      wd = WORLDS.name(ID[i] < 0 ? '' : k),
+      vd = REEL.list(i).length, // قسم فيه فيديوهات: js/reel.js
+      full = sw || (vd && !calm);
+    PG.className = S[i][2][0] + (full ? ' shw i-' + wd : '');
     PG.dir = ar() ? 'rtl' : 'ltr';
     // مع الفتحة: الافتتاحية بس تنبني عند الضغط، والأعمال تنبني والشاشة مغطاة وساكنة (rest)
     rest = null;
@@ -883,11 +887,11 @@
     const old = !fl || PG.childElementCount;
     if (fl) PG.style.setProperty('--H', PG.clientHeight + 'px');
     PG.innerHTML = `<div class="pb"><button type="button" id="px"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M10 3.500 15.500 9 10 14.500"/></svg>${tr('كل المهارات', 'All skills')}</button><span dir="ltr">${i + 1} / ${S.length}</span></div>
- <div class="hr${fl ? ' wait' : ''}">${sw ? WORLDS.motif(wd) : `<span class="bn" aria-hidden="true">${i + 1}</span>`}<div class="hx"><h2 id="pt">${nm(i)}</h2><p>${tr(a, e)}</p></div>${art(i)}${sw ? `<button type="button" class="cue">${tr('شوف الأعمال', 'See the work')}<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v13M3.500 10 9 15.500 14.500 10"/></svg></button>` : ''}</div><i class="hold"></i>`;
-    const below = () => `${w.length ? `<div class="wk">${CASES.html(w)}</div>` : ''}
- ${w.length || ID[i] < 0 ? '' : `<figure><canvas id="pv" role="img" aria-label="${tr('نموذج متحرك', 'Animated sample')}: ${nm(i)}"></canvas><figcaption><span>${tr('نموذج توضيحي', 'Illustrative sample')}</span><button type="button" id="rp">${tr('أعد الحركة', 'Play again')}</button></figcaption></figure>`}
- <div class="af">${A.length ? `<div class="ic"><h3>${tr('ماذا يشمل', 'What it covers')}</h3><ul>${(ar() ? A : E).map((q) => `<li>${q}</li>`).join('')}</ul></div>` : ''}
- ${!w.length && ID[i] < 0 ? `<div class="wk nwk"><p>${tr('أعمال هذا القسم تنزل قريب.', 'Work for this section is coming soon.')}</p></div>` : ''}
+ <div class="hr${fl ? ' wait' : ''}">${full ? WORLDS.motif(wd) : `<span class="bn" aria-hidden="true">${i + 1}</span>`}<div class="hx"><h2 id="pt">${nm(i)}</h2><p>${tr(a, e)}</p></div>${art(i)}${full ? `<button type="button" class="cue">${tr('شوف الأعمال', 'See the work')}<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v13M3.500 10 9 15.500 14.500 10"/></svg></button>` : ''}</div><i class="hold"></i>`;
+    const below = () => `${w.length ? `<div class="wk">${INFO.on(i) ? INFO.html(w) : CASES.html(w)}</div>` : ''}
+ ${w.length || vd || ID[i] < 0 ? '' : `<figure><canvas id="pv" role="img" aria-label="${tr('نموذج متحرك', 'Animated sample')}: ${nm(i)}"></canvas><figcaption><span>${tr('نموذج توضيحي', 'Illustrative sample')}</span><button type="button" id="rp">${tr('أعد الحركة', 'Play again')}</button></figcaption></figure>`}
+ <div class="af">${REEL.html(i)}${A.length ? `<div class="ic"><h3>${tr('ماذا يشمل', 'What it covers')}</h3><ul>${(ar() ? A : E).map((q) => `<li>${q}</li>`).join('')}</ul></div>` : ''}
+ ${!w.length && !vd && ID[i] < 0 ? `<div class="wk nwk"><p>${tr('أعمال هذا القسم تنزل قريب.', 'Work for this section is coming soon.')}</p></div>` : ''}
  <div class="nx"><button type="button" class="${S[n][2][0]}" data-i="${n}"><small>${tr('القسم التالي', 'Next')}</small><b>${nm(n)}</b>${art(n)}</button><button type="button" class="pv2" data-i="${p}">${tr('السابق', 'Previous')}: ${nm(p)}</button>${NEXT.html(i, n)}</div></div>`;
     if (old) PG.scrollTop = 0;
     cv = null;
@@ -905,6 +909,8 @@
         };
       const act = () => {
         CASES.mount(PG, w, i);
+        INFO.mount(PG, w, i);
+        REEL.mount(PG, i, w.length);
         NEXT.mount();
         // في عوالم الأعمال هذي كلها تحت المشاهد وما تنشاف وقت الفتح
         if (!calm && !sw) rise('figure,.ic h3,.ic li,.wk h3,.wk .cz-row:nth-of-type(-n + 2)', 2);
@@ -995,7 +1001,7 @@
       if (naps || cur < 0) return;
       napY = scrollY;
       const L = [...document.body.children]
-        .filter((e) => e != PG && e != PR && e.id != 'cs' && !e.hidden && !/^(SCRIPT|STYLE)$/.test(e.tagName))
+        .filter((e) => e != PG && e != PR && e.id != 'cs' && e.id != 'hint' && !e.hidden && !/^(SCRIPT|STYLE)$/.test(e.tagName))
         .map((e) => [e, e.offsetHeight, getComputedStyle(e).position]);
       naps = [];
       COV.nap();
@@ -1630,7 +1636,7 @@
                 sx,
                 sy,
                 () => {
-                  x.font = '800 104px Alx,sans-serif';
+                  x.font = `800 104px ${FONT}`;
                   x.textAlign = 'center';
                   x.textBaseline = 'alphabetic';
                   x.direction = 'rtl';
@@ -2093,6 +2099,8 @@
     PG.querySelector('.hr .art')?.style.removeProperty('visibility');
   };
   const unfold = (i, rc, ac, mv) => {
+    REEL.stop();
+    INFO.stop();
     const me = ++run,
       gh0 = cur >= 0 && !PG.hidden,
       k = S[i][2][0],
@@ -2203,10 +2211,13 @@
       tt = 0,
       n0 = 0,
       slow = 0,
-      op = false;
+      op = false,
+      want = false; // ضغط «شوف الأعمال» والفتحة لسا فوقه
     // أي حركة من الزائر تسرّع الفتح
-    PR.onclick = PR.onwheel = PR.ontouchmove = () => {
+    PR.onclick = PR.onwheel = PR.ontouchmove = (e) => {
       hur = 3.2;
+      const b = op && e.type == 'click' && PG.querySelector('.cue')?.getBoundingClientRect();
+      if (b && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom) want = true;
     };
     const shown = () => {
         op = true;
@@ -2234,6 +2245,7 @@
         last = n;
         if (tt >= 1) {
           drop();
+          if (want) PG.querySelector('.cue')?.click();
           if (!PG.contains(document.activeElement)) $('px').focus({ preventScroll: true });
           return;
         }
@@ -2324,6 +2336,8 @@
   // now: بدون حركة، لما تكون الشاشة مغطاة
   const close = (now) => {
     if (cur < 0) return;
+    REEL.stop();
+    INFO.stop();
     drop();
     wake();
     COV.on = false;

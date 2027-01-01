@@ -24,7 +24,7 @@
 }
 .y0 {
   border-radius: 1.4cqw;
-  background: linear-gradient(transparent 52%, #08090b 82%), linear-gradient(#cdced3, #8b8d95);
+  background: var(--sheet);
   box-shadow: 0 44px 90px -30px #000, inset 0 0 0 1px rgb(255 255 255/0.18);
 }
 .y4 {
@@ -36,8 +36,9 @@
   max-width: none;
   left: -2.4cqw;
   top: 15.5cqw;
-  -webkit-mask: linear-gradient(#000 66%, transparent 90%);
-  mask: linear-gradient(#000 66%, transparent 90%);
+  /* --m من mag.js: وين تختفي الصورة داخل الورق */
+  -webkit-mask: linear-gradient(#000 calc(var(--m, 90%) * 0.733), transparent var(--m, 90%));
+  mask: linear-gradient(#000 calc(var(--m, 90%) * 0.733), transparent var(--m, 90%));
 }
 .nlt {
   padding: 0 24px;
@@ -46,14 +47,14 @@
   gap: 28px;
 }
 .nls h2 {
-  font-weight: 800;
+  font-weight: var(--w-title);
   font-size: clamp(27px, 3.3vw, 46px);
   line-height: 1.42;
   text-wrap: balance;
 }
 .nls p {
   font-size: clamp(17px, 1.75vw, 25px);
-  font-weight: 400;
+  font-weight: var(--w-label);
   line-height: 1.85;
 }
 .nls h2 + p {
@@ -87,8 +88,7 @@
   display: block;
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent var(--g0, 50%), #08090b var(--g1, 80%)), linear-gradient(#cdced3, #8b8d95 var(--g1, 100%));
-  will-change: clip-path;
+  background: var(--sheet);
 }
 .nlgo .y0 {
   display: none;
@@ -125,11 +125,11 @@
 }
 .nlgo .nls p {
   font-size: clamp(15px, 2.05svh, 17.5px);
-  font-weight: 600;
+  font-weight: var(--w-read);
 }
 .nlgo .nls h2 {
   font-size: clamp(22px, 6.6vw, 28px);
-  font-weight: 900;
+  font-weight: var(--w-title);
 }
 /* مكان كل فقرة: 1 و2 بجانبه، 3 تحته، 4 فوقه */
 .nlgo .nls[data-l='1'],
@@ -148,10 +148,9 @@
   top: 37svh;
   bottom: 100px;
   inset-inline: 26px;
-  color: #f4f4f6;
 }
 .nlgo .nls[data-l='3'] p {
-  font-weight: 500;
+  font-weight: var(--w-body);
 }
 .nlgo .nls[data-l='4'] {
   top: 80px;
@@ -161,7 +160,7 @@
 }
 .nlgo .nls[data-l='4'] p {
   font-size: clamp(17px, 2.4svh, 20px);
-  font-weight: 700;
+  font-weight: var(--w-read);
 }
 @media (min-width: 861px) and (min-aspect-ratio: 6/5), (max-height: 500px) and (orientation: landscape) {
   .lvs {
@@ -210,7 +209,7 @@
 }
 /* كل صفحة لها نقطة توقف عشان السحبة القوية ما تنط صفحات */
 @media (pointer: coarse) {
-  html:has(#nlv.nlgo):not(.tv):not(.sf) {
+  html:has(#nlv.nlgo):not(.tv):not(.sf):not(.ex) {
     scroll-snap-type: y proximity;
   }
 }
@@ -228,7 +227,7 @@
 .nlgo .nls h2.nm {
   margin-top: clamp(16px, 3svh, 30px);
   font-size: clamp(17px, 5.4vw, 25px);
-  font-weight: 800;
+  font-weight: var(--w-title);
   line-height: 1.5;
 }
 .ny {
@@ -238,6 +237,7 @@
 }
 .nw {
   flex: none;
+  font-family: 'Seven', var(--font);
   font-weight: 900;
   font-size: clamp(104px, min(38vw, 19svh), 190px);
   line-height: 0.88;
@@ -248,12 +248,14 @@
   -webkit-mask: linear-gradient(transparent, #000 9% 91%, transparent);
   mask: linear-gradient(transparent, #000 9% 91%, transparent);
 }
-#n7 {
+.nw > i {
   display: block;
   font-style: normal;
+}
+#n7 {
   transform: translateY(-5.28em);
 }
-#n7 s {
+.nw s {
   display: block;
   height: 0.88em;
   text-decoration: none;
@@ -261,7 +263,7 @@
 .nls .nt strong {
   display: block;
   white-space: normal;
-  font-weight: 900;
+  font-weight: var(--w-title);
   font-size: clamp(24px, 7.8vw, 38px);
   line-height: 1.32;
 }
@@ -272,7 +274,7 @@
   display: block;
   margin-top: 8px;
   font-size: clamp(15px, 4.2vw, 19px);
-  font-weight: 600;
+  font-weight: var(--w-read);
 }
 .nlgo .nls[data-l='1'] {
   top: 78px;
@@ -308,7 +310,7 @@
 }
 .nl + .nl {
   font-size: 0.8em;
-  font-weight: 600;
+  font-weight: var(--w-label);
 }
 @media (max-width: 860px) and (min-height: 501px), (max-width: 860px) and (orientation: portrait), (max-aspect-ratio: 1199/1000) and (min-height: 501px), (max-aspect-ratio: 1199/1000) and (orientation: portrait) {
   [lang='en'] .nlgo .nls h2.nm {
@@ -316,9 +318,6 @@
   }
 }
 /* الغلاف: شعار نبيل لحاله من خمس قطع، تتركب وتنفتح */
-.y0 {
-  background: linear-gradient(#cdced3, #8b8d95);
-}
 .y4 {
   visibility: hidden;
 }

@@ -34,7 +34,7 @@ const ASK = (() => {
     const n = it.n >= 0 ? tr(`، التصميم رقم ${it.n + 1}`, `, design ${it.n + 1}`) : '',
       // رابط الصورة نفسها، عشان نبيل يعرف أي تصميم بالضبط
       u = new URL(PIX.get(f.p.im), location.href).href;
-    return tr(`السلام عليكم نبيل، شفت «${f.w.n[0]}» (${S[f.i][0]}${n}) في موقعك وأشتي تصميم بنفس الشىء.`, `Hi Nabil, I saw “${f.w.n[1]}” (${S[f.i][1]}${n}) on your site and I would like something in the same spirit.`) + '\n' + u;
+    return tr(`السلام عليكم نبيل، شفت «${f.w.n[0]}» (${S[f.i][0]}${n}) في موقعك وأشتي تصميم بنفس الأسلوب.`, `Hi Nabil, I saw “${f.w.n[1]}” (${S[f.i][1]}${n}) on your site and I would like something in the same spirit.`) + '\n' + u;
   };
   // ===== في قسم التواصل: التصميم اللي اختاره الزائر، والرسالة جاهزة باسمه =====
   const F = $('end'),

@@ -33,6 +33,13 @@
 .shw .hr .art {
   max-height: 58vh;
 }
+/* مسرح الأعمال شفاف وممدود فوق الافتتاحية: ما ياخذ اللمس إلا لما تبدأ الأعمال، حتى يوصل لزر «شوف الأعمال» */
+.shw .wk {
+  pointer-events: none;
+}
+.shw :is(.sh-v:not(.sh-pre), .sh-ix) {
+  pointer-events: auto;
+}
 :is(#pg, .ugh) .cue {
   position: absolute;
   bottom: calc(26px + env(safe-area-inset-bottom, 0px));
@@ -46,7 +53,7 @@
   border-radius: 18px;
   background: var(--c);
   color: var(--b);
-  font-weight: 600;
+  font-weight: var(--w-head);
   white-space: nowrap;
 }
 .cue svg {

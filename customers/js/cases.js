@@ -214,6 +214,7 @@ const CASES = (() => {
     pushed = false,
     soon = 0,
     z = -1,
+    lone = null, // العارض مفتوح لحاله بدون صفحة المشروع، وهذا اللي ينادى بعد الإغلاق
     wide = 0;
   const mount = (root, works, i) => {
     W = works;
@@ -287,10 +288,10 @@ const CASES = (() => {
     C.innerHTML = `<div class="cs-bar"><button type="button" class="cs-x">${X}<span>${tr('إغلاق', 'Close')}</span></button></div>
 <header class="cs-hd"><h2 id="cs-t">${tr(...w.n).split(/\s+/).map((x) => `<span class="cs-w"><span>${x}</span></span>`).join(' ')}</h2><div><p>${tr(S[sec][0], S[sec][1])}${tr(...w.t) ? `<br>${tr(...w.t)}` : ''}</p>${o.c ? `<div class="cs-sw" aria-hidden="true">${o.c.map((c) => `<i style="background:${c}"></i>`).join('')}</div>` : ''}</div></header>
 <div class="cs-bd">${body(w)}</div>
-${pages.length ? `<div class="cs-pg"><h3>${tr('ايـــش قـــــــــررت؟', 'As printed in the portfolio')}</h3><div>${P.filter((p) => p.end).map((p) => btn(p.i)).join('')}</div></div>` : ''}
+${pages.length ? `<div class="cs-pg"><h3>${tr('إيـــش قـــــــــررت؟', 'As printed in the portfolio')}</h3><div>${P.filter((p) => p.end).map((p) => btn(p.i)).join('')}</div></div>` : ''}
 ${ASK.html(sec, P[(o.s || [0])[0]] || P[0])}
 ${W.length > 1 ? `<button type="button" class="cs-nx" style="${paint(no.bg)}"><span><small>${tr('العمل التالي', 'Next project')}</small><b>${tr(...nw.n)}</b></span><span class="cs-nt" aria-hidden="true">${(no.s || [0, 1, 2]).slice(0, 3).map((i) => pieces(nw)[i]).filter(Boolean).map((p) => pc(p)).join('')}</span></button>` : ''}
-${W.length > 1 ? `<nav class="cs-nv" aria-label="${tr('التنقل بين الأعمال', 'Browse the works')}"><button type="button" class="cs-po" aria-label="${tr('العمل السابق', 'Previous work')}: ${esc(tr(...W[(j + W.length - 1) % W.length].n))}"><i>${ARR}</i><span>${tr(...W[(j + W.length - 1) % W.length].n)}</span></button><output dir="ltr">${j + 1} / ${W.length}</output><button type="button" class="cs-no" aria-label="${tr('العمل التالي', 'Next work')}: ${esc(tr(...nw.n))}"><i>${ARR}</i><span>${tr(...nw.n)}</span></button></nav>` : ''}
+${W.length > 1 ? `<nav class="cs-nv wbar" aria-label="${tr('التنقل بين الأعمال', 'Browse the works')}">${HINT.bar(['cs-po', `${tr('العمل السابق', 'Previous work')}: ${esc(tr(...W[(j + W.length - 1) % W.length].n))}`], ['cs-no', `${tr('العمل التالي', 'Next work')}: ${esc(tr(...nw.n))}`], j + 1, W.length)}</nav>` : ''}
 <div class="cs-z" hidden></div>`;
     C.scrollTop = 0;
     // تصميم المشروع التالي يتحمل بهدوء بعد ما يستقر هذا، فالانتقال له يكون جاهز
@@ -408,12 +409,27 @@ ${W.length > 1 ? `<nav class="cs-nv" aria-label="${tr('التنقل بين ال�
     );
     setTimeout(() => C.classList.remove('cs-in'), 1700);
   };
-  const open = (j, a, push, M) => {
-    if (!W[j] || !C.hidden) return;
+  // عمل يفتح من برا صفحات الأقسام (best.js): L أعمال القسم i، و n رقم التصميم، و done لما ينقفل
+  let host = null;
+  const guest = (i, L, j, n, a, push, done) => {
+    if (!C.hidden || !L[j]) return false;
+    sec = i;
+    W = L;
+    host = done;
+    open(j, a, push, SHOW.rects(a), n);
+    if (!push) pushed = true;
+    return true;
+  };
+  const open = (j, a, push, M, n) => {
+    if (!W[j] || !C.hidden || INFO.at()) return;
     from = a;
     C.hidden = false;
     $('pg').inert = true;
     fill(j);
+    // التصميم المطلوب نفسه يكون قدام الزائر
+    const e = n >= 0 && C.querySelector(`.cs-bd [data-p="${n}"]`),
+      r = e && e.getBoundingClientRect();
+    if (r && r.bottom > innerHeight * 0.9) C.scrollTop += r.top - Math.max(84, (innerHeight - r.height) / 2);
     if (a) grow(a.getBoundingClientRect());
     land(M);
     C.querySelector('.cs-x').focus({ preventScroll: true });
@@ -425,8 +441,46 @@ ${W.length > 1 ? `<nav class="cs-nv" aria-label="${tr('التنقل بين ال�
         pushed = false;
       }
   };
+  // العارض مباشرة من المسرح (info.js). L: كل التصاميم [{ q، j العمل، n رقمه }]، وdone تاخذ آخر تصميم شافه الزائر
+  const view = (L, i, a, done) => {
+    if (!C.hidden) return;
+    const r = a.getBoundingClientRect();
+    lone = done;
+    cur = L[i].j;
+    P = L.map((o, k) => ({ ...o.q, i: k, j: o.j, k: o.n, name: o.name }));
+    C.dir = ar() ? 'rtl' : 'ltr';
+    C.className = 'cs-lone ' + S[sec][2][0];
+    C.style.cssText = '';
+    C.innerHTML = `<h2 class="sr" id="cs-t"></h2><div class="cs-z" hidden></div>`;
+    C.hidden = false;
+    $('pg').inert = true;
+    C.lastChild.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        scale(Z.k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), e.clientX, e.clientY);
+      },
+      { passive: false },
+    );
+    zoom(i);
+    fly(C.querySelector('.cs-zi .cz-p'), r);
+    try {
+      history.pushState({ pg: sec }, '');
+      pushed = true;
+    } catch (e) {
+      pushed = false;
+    }
+  };
   const hide = () => {
     if (C.hidden) return;
+    if (lone) {
+      const f = lone,
+        i = z;
+      leave();
+      return f(i);
+    }
+    host?.();
+    host = null;
     const a = $('pg').querySelector(`.cz[data-w="${cur}"]`) || from,
       j = cur,
       M = SHOW.rects(C);
@@ -461,7 +515,10 @@ ${W.length > 1 ? `<nav class="cs-nv" aria-label="${tr('التنقل بين ال�
   };
   // خروج فوري والشاشة مغطاة (ask.js)
   const leave = () => {
+    host?.();
+    host = null;
     cur = z = -1;
+    lone = null;
     pushed = false;
     $('pg').inert = false;
     C.hidden = true;
@@ -473,6 +530,8 @@ ${W.length > 1 ? `<nav class="cs-nv" aria-label="${tr('التنقل بين ال�
   };
   addEventListener('popstate', (e) => {
     const j = e.state?.cs;
+    // الرجوع أو التقدم لعمل مفتوح من «أفضل أعمالي»
+    if (j >= 0 && C.hidden && e.state.best >= 0) return BEST.again(e.state);
     if (!C.hidden && !(j >= 0)) hide();
     else if (j >= 0 && C.hidden && e.state.pg == sec && !$('pg').hidden) {
       open(j, $('pg').querySelector(`.cz[data-w="${j}"]`), false);
@@ -511,7 +570,15 @@ ${W.length > 1 ? `<nav class="cs-nv" aria-label="${tr('التنقل بين ال�
       img.firstChild.addEventListener('load', () => (img.style.background = ''), { once: true });
     }
     b.querySelector('.cs-zx').onclick = () => unzoom();
-    b.querySelector('.cs-za').onclick = () => ASK.go(sec, W[cur], p.end ? -1 : i);
+    b.querySelector('.cs-za').onclick = () => {
+      if (!lone) return ASK.go(sec, W[cur], p.end ? -1 : i);
+      history.replaceState({ ...history.state, nf: i }, '');
+      ASK.go(sec, W[p.j], p.k);
+    };
+    if (lone) {
+      $('cs-t').textContent = p.name;
+      img0(b, p.name);
+    }
     if (P.length > 1) {
       b.querySelector('.cs-zp').onclick = () => zoom((z + P.length - 1) % P.length, -1, '.cs-zp');
       b.querySelector('.cs-zn').onclick = () => zoom((z + 1) % P.length, 1, '.cs-zn');
@@ -535,6 +602,7 @@ ${W.length > 1 ? `<nav class="cs-nv" aria-label="${tr('التنقل بين ال�
     }
   };
   const unzoom = () => {
+    if (lone) return shut();
     const b = C.querySelector('.cs-z');
     b.hidden = true;
     b.innerHTML = '';
@@ -551,7 +619,87 @@ ${W.length > 1 ? `<nav class="cs-nv" aria-label="${tr('التنقل بين ال�
   });
   // سحب لليمين واليسار داخل التكبير
   let x0 = null;
-  C.addEventListener('pointerdown', (e) => (x0 = z >= 0 && e.isPrimary && !e.target.closest('button') ? e.clientX : null));
+  // تكبير بإصبعين، أو بضغطتين، أو بعجلة الماوس. للعارض المباشر بس
+  const Z = { k: 1, x: 0, y: 0, F: new Map(), busy: false, moved: false, tap: 0 },
+    img0 = (b, name) => {
+      Object.assign(Z, { k: 1, x: 0, y: 0 });
+      b.classList.remove('cs-big');
+      b.querySelector('.cz-p img').alt = name;
+    },
+    lens = () => {
+      const e = C.querySelector('.cs-zi .cz-p:not(.cs-zo *)'),
+        b = C.querySelector('.cs-z'),
+        w = e.offsetWidth * Z.k,
+        h = e.offsetHeight * Z.k,
+        r = e.parentNode.getBoundingClientRect(),
+        // الحافة ما تبعد عن الشاشة
+        edge = (v, o, s, full) => (s <= full ? (full - s) / 2 - o : Math.min(-o, Math.max(full - s - o, v)));
+      if (Z.k > 1) e.getAnimations().forEach((a) => a.cancel());
+      if (Z.k <= 1.01) (Z.k = 1), (Z.x = Z.y = 0);
+      else {
+        Z.x = edge(Z.x, r.left + e.offsetLeft, w, innerWidth);
+        Z.y = edge(Z.y, r.top + e.offsetTop, h, innerHeight);
+      }
+      e.style.transform = Z.k == 1 ? '' : `translate(${Z.x}px,${Z.y}px) scale(${Z.k})`;
+      b.classList.toggle('cs-big', Z.k > 1);
+    },
+    // التكبير حول نقطة على الشاشة
+    scale = (k, X, Y) => {
+      const e = C.querySelector('.cs-zi .cz-p:not(.cs-zo *)'),
+        r = e.parentNode.getBoundingClientRect(),
+        ox = X - r.left - e.offsetLeft,
+        oy = Y - r.top - e.offsetTop,
+        n = Math.min(5, Math.max(1, k)),
+        m = n / Z.k;
+      Z.x = ox - (ox - Z.x) * m;
+      Z.y = oy - (oy - Z.y) * m;
+      Z.k = n;
+      lens();
+    };
+  C.addEventListener('pointerdown', (e) => {
+    if (!lone || z < 0 || e.target.closest('button')) return;
+    if (e.isPrimary) {
+      Z.F.clear();
+      Z.busy = Z.moved = false;
+    }
+    Z.F.set(e.pointerId, [e.clientX, e.clientY]);
+    if (Z.F.size > 1 || Z.k > 1) Z.busy = true;
+    try {
+      if (Z.busy) C.setPointerCapture(e.pointerId);
+    } catch (x) {}
+  });
+  C.addEventListener('pointermove', (e) => {
+    const a = Z.F.get(e.pointerId);
+    if (!lone || !a || !Z.busy) return;
+    const b = [e.clientX, e.clientY],
+      o = [...Z.F].find(([i]) => i != e.pointerId)?.[1];
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 2) Z.moved = true;
+    Z.F.set(e.pointerId, b);
+    Z.x += (b[0] - a[0]) / (o ? 2 : 1);
+    Z.y += (b[1] - a[1]) / (o ? 2 : 1);
+    if (o) scale((Z.k * Math.hypot(b[0] - o[0], b[1] - o[1])) / Math.max(1, Math.hypot(a[0] - o[0], a[1] - o[1])), (b[0] + o[0]) / 2, (b[1] + o[1]) / 2);
+    else lens();
+  });
+  for (const n of ['pointerup', 'pointercancel'])
+    C.addEventListener(n, (e) => {
+      if (!lone || !Z.F.delete(e.pointerId)) return;
+      if (Z.busy) x0 = null;
+      if (n != 'pointerup' || Z.moved || Z.F.size || !e.target.closest('.cz-p,#cs') || (x0 !== null && Math.abs(e.clientX - x0) > 12)) return (Z.tap = 0);
+      // ضغطتين
+      if (e.timeStamp - Z.tap < 320) {
+        Z.tap = 0;
+        scale(Z.k > 1 ? 1 : 2.5, e.clientX, e.clientY);
+      } else Z.tap = e.timeStamp;
+    });
+  // بعد سحب الصورة المكبرة ما ينحسب ضغط على الخلفية
+  C.addEventListener(
+    'click',
+    (e) => {
+      if (lone && (Z.moved || Z.k > 1) && !e.target.closest('button')) e.stopPropagation();
+    },
+    true,
+  );
+  C.addEventListener('pointerdown', (e) => (x0 = z >= 0 && Z.k == 1 && e.isPrimary && !e.target.closest('button') ? e.clientX : null));
   C.addEventListener('pointerup', (e) => {
     if (x0 === null || z < 0 || P.length < 2) return;
     const d = e.clientX - x0;
@@ -580,8 +728,8 @@ ${W.length > 1 ? `<nav class="cs-nv" aria-label="${tr('التنقل بين ال�
   });
   // الصفوف تتوزع من جديد لما يتغير بين الجوال والكمبيوتر
   addEventListener('resize', () => {
-    if (C.hidden || cur < 0 || wide == phone()) return;
+    if (C.hidden || lone || cur < 0 || wide == phone()) return;
     fill(cur);
   });
-  return { html, mount, open, leave, fly, look, pieces, pc, paint, native, sheet, esc };
+  return { html, mount, open, guest, view, leave, fly, look, pieces, pc, paint, native, sheet, esc };
 })();

@@ -1,0 +1,137 @@
+/* قسم «أفضل أعمالي». المنطق في js/best.js والقائمة في js/looks.js */
+#best {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100svh;
+  min-height: 420px;
+  padding: 104px 0 40px;
+  /* يبدأ بلون اللي قبله ويخلص بلون اللي بعده */
+  background: linear-gradient(#050608, #0b0b0e 16%, #0b0b0e 84%, var(--night));
+  color: #f4efe4;
+  text-align: center;
+}
+#best h2 {
+  flex: none;
+  margin: 0;
+  font-size: clamp(38px, 5vw, 84px);
+  font-weight: var(--w-title);
+  line-height: 1.35;
+}
+.bs-s {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  min-height: 0;
+  /* تحته مكان تلميح السحب: 54 طوله، والباقي مسافة فوقه وتحته */
+  margin: clamp(6px, 1.6svh, 20px) 0 68px;
+  overflow: hidden;
+  perspective: 1400px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bs-g,
+.bs-g * {
+  cursor: grabbing !important;
+}
+.bs-w {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 50%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  aspect-ratio: var(--ar);
+  transform: translate3d(0, -50%, 0);
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+}
+.bs-w .cz-p {
+  width: 100%;
+  background: #1b1b20;
+  border-radius: 14px !important;
+}
+.bs-w img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.bs-w[aria-current] {
+  cursor: pointer;
+}
+.bs-w:focus-visible {
+  outline: 2px solid #f4efe4;
+  outline-offset: 5px;
+  border-radius: 14px;
+}
+.bs-n {
+  flex: none;
+  margin: 0;
+  padding: 0 16px;
+}
+.bs-n > * {
+  display: block;
+}
+.bs-n b {
+  font-size: clamp(21px, 1.8vw, 30px);
+  font-weight: var(--w-head);
+  line-height: 1.45;
+}
+.bs-n small {
+  font-size: 16px;
+  font-weight: var(--w-read);
+  line-height: 1.6;
+  opacity: 0.8;
+}
+.bs-a {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 52px;
+  margin-top: clamp(10px, 2.2svh, 22px);
+  padding: 0 28px;
+  border-radius: 18px;
+  background: #f4efe4;
+  color: #0b0b0e;
+  font-size: 17px;
+  font-weight: var(--w-head);
+}
+.bs-a:focus-visible {
+  outline: 2px solid #f4efe4;
+  outline-offset: 4px;
+}
+/* الجوال: فوق شريط التنقل السفلي */
+@media (max-width: 760px) and (min-height: 501px), (max-width: 760px) and (orientation: portrait) {
+  #best {
+    padding: calc(76px + env(safe-area-inset-top, 0px)) 0 calc(100px + env(safe-area-inset-bottom, 0px));
+  }
+  .dk a {
+    min-width: 0;
+    white-space: nowrap;
+  }
+}
+/* جوال مقلوب: العنوان والاسم والزر أصغر */
+@media (max-height: 500px) and (orientation: landscape) {
+  #best {
+    padding: 56px 0 12px;
+  }
+  #best h2 {
+    font-size: 26px;
+  }
+  .bs-n > * {
+    display: inline;
+    margin-inline-end: 10px;
+  }
+  .bs-s {
+    margin: 4px 0;
+  }
+  .bs-a {
+    min-height: 48px;
+    margin-top: 6px;
+  }
+}

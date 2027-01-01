@@ -1345,29 +1345,6 @@ window.ND_DATA = {
       "nu": false,
       "len": "14",
       "until": "2026-12-28"
-    },
-    {
-      "id": "wpf57",
-      "n": {
-        "ar": "لمشاهدة أعمال الفيديو والموشن",
-        "en": "Watch the video and motion work"
-      },
-      "t": {
-        "ar": "امسح رمز QR",
-        "en": "Scan a QR code"
-      },
-      "c": "s14",
-      "im": [
-        "pf132-4aea0e15.webp"
-      ],
-      "f": [
-        50,
-        50
-      ],
-      "on": true,
-      "nu": false,
-      "len": "14",
-      "until": "2026-12-28"
     }
   ],
   "sum": {
@@ -1621,7 +1598,31 @@ window.ND_DATA = {
       "d": {
         "ar": "لقطات ونصوص وصوت تمشي على إيقاع واحد.",
         "en": "Footage, titles and sound moving to one rhythm."
-      }
+      },
+      "videos": [
+        {
+          "f": "eid-rtc",
+          "n": {
+            "ar": "تهنئة عيد الفطر، مؤسسة الرافدين التجارية",
+            "en": "Eid al-Fitr greeting, R.T.C."
+          },
+          "d": 21.04,
+          "w": 1848,
+          "h": 1080,
+          "s": 0.93
+        },
+        {
+          "f": "mawahib-soft",
+          "n": {
+            "ar": "إعلان منصة مواهب سوفت",
+            "en": "Mawahib Soft platform promo"
+          },
+          "d": 40.68,
+          "w": 1848,
+          "h": 1080,
+          "s": 0.93
+        }
+      ]
     }
   ],
   "con": {

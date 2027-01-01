@@ -9,7 +9,7 @@
   pointer-events: none;
 }
 .nxt h3 {
-  font-weight: 900;
+  font-weight: var(--w-head);
   font-size: clamp(27px, 7.4vw, 46px);
   line-height: 1.4;
   text-wrap: balance;
@@ -19,6 +19,7 @@
   letter-spacing: -0.02em;
 }
 .nxt p {
+  font-weight: var(--w-body);
   margin-top: 4px;
   font-size: clamp(17px, 1.5vw, 22px);
   line-height: 1.6;

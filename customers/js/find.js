@@ -9,6 +9,7 @@
       txt: '<path d="M5 6h14M5 11h14M5 16h8"/>',
       grid: '<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/>',
       chat: '<path d="M4 20l1.400-4.200A8 8 0 1 1 8.500 19z"/>',
+      star: '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>',
       new: '<circle cx="12" cy="12" r="8.500" stroke-dasharray="11 2.300"/><path d="M10 8.500v7l5.500-3.500z"/>',
       lang: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
     },
@@ -143,14 +144,20 @@
     );
     return out;
   };
+  // سطر القسم من SECTIONS، ووصف بعضها يجي من اللوحة
+  const spot = (id) => {
+    const [n, d, i, k] = SECTIONS.find((s) => s.id == id).find;
+    return [tr(...n), tr(...(d || (id == 'deep' ? SITE.say : SITE.cnt))), ico(i), to('#' + id), `${k} ${n.join(' ')}`];
+  };
   const site = () =>
     [
       ...($('new').hidden ? [] : [[tr(...SITE.neu), tr('ملفات نبيل الحديثة', 'Nabil’s latest files'), ico('new'), to('#new'), 'جديد جديدنا ملفات ملف احدث حديث new files latest']]),
-      [tr('مهارتي', 'My work'), tr(...SITE.cnt), ico('grid'), to('#skills'), 'اعمالي اعمال كل المهارات مهارات اقسام خدمات معرض all skills services work portfolio'],
+      spot('skills'),
+      ...(SECTIONS.some((s) => s.id == 'best') ? [spot('best')] : []),
       [tr('كلّم نبيل', 'Talk to Nabil'), tr('واتساب', 'WhatsApp'), ico('chat'), wa(), 'كلم واتساب واتس رقم تواصل اتصال تلفون جوال سعر طلب كم بكم whatsapp talk contact phone number price order'],
-      [tr('نبيل', 'Nabil'), tr(...SITE.say), ico('man'), to('#deep'), 'نبيل من هو مصمم nabil who'],
-      [tr('من أنا', 'About me'), tr('خبرته وسنواته', 'His experience'), ico('txt'), to('#summary'), 'من انا الملخص ملخص خبرة سنوات سيرة نبذة summary cv experience years about me'],
-      [tr('الغلاف', 'Cover'), tr('أول الموقع', 'Back to the start'), ico('sea'), to('#cover'), 'غلاف بداية رئيسية home cover start'],
+      spot('deep'),
+      spot('summary'),
+      spot('cover'),
       [tr('English', 'العربية'), tr('غيّر اللغة', 'Change the language'), ico('lang'), () => $('lang').click(), 'لغة انجليزي عربي english arabic language'],
       ...(SITE.demos ? STORY.list() : []).map((o, n) => [o[0], tr(...SITE.neu), art(o[2]), () => ($('new').scrollIntoView({ behavior: 'instant', block: 'center' }), setTimeout(() => STORY.open(n), 60)), o[0] + ' ' + o[1]]),
     ].map((x) => [x[0], x[1], x[2], x[3], [field(x[4], 9, 7, 0)]]);
@@ -260,7 +267,7 @@
       say = '';
     if (!q.length) {
       L = C;
-      out = part(tr('ايش تحب تشوف؟', 'What would you like to see?'), C, 'fd-c', 'fd-g');
+      out = part(tr('إيش تحب تشوف؟', 'What would you like to see?'), C, 'fd-c', 'fd-g');
     } else {
       let w = find(A, q, one),
         p = [...find(C, q, one), ...find(N, q, one)].slice(0, 3);
@@ -324,7 +331,7 @@
     F.hidden = false;
     F.setAttribute('aria-label', tr('بحث', 'Search'));
     R.classList.add('fdo');
-    F.innerHTML = `<div class="fin"><div class="fh"><input id="fq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="true" aria-controls="flr" placeholder="${tr('ايش تدوّر؟', 'Find what?')}" aria-label="${tr('ابحث في أعمال نبيل', 'Search Nabil’s work')}"><button type="button" class="fd-x" hidden>${tr('مسح', 'Clear')}</button><button type="button" class="fd-q" aria-label="${tr('إغلاق', 'Close')}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg></button></div><p id="fds" role="status"></p><div class="fl" id="flr" role="listbox" aria-label="${tr('النتائج', 'Results')}"></div></div>`;
+    F.innerHTML = `<div class="fin"><div class="fh"><input id="fq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="true" aria-controls="flr" placeholder="${tr('إيش تدوّر؟', 'Find what?')}" aria-label="${tr('ابحث في أعمال نبيل', 'Search Nabil’s work')}"><button type="button" class="fd-x" hidden>${tr('مسح', 'Clear')}</button><button type="button" class="fd-q" aria-label="${tr('إغلاق', 'Close')}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg></button></div><p id="fds" role="status"></p><div class="fl" id="flr" role="listbox" aria-label="${tr('النتائج', 'Results')}"></div></div>`;
     $('fq').addEventListener('input', show);
     F.querySelector('.fd-q').onclick = () => close(true);
     F.querySelector('.fd-x').onclick = () => {

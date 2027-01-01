@@ -6,3 +6,22 @@ node_modules
 # Original designs (134 files, 539 MB): kept on this computer only.
 # The leading / matters: without it customers/data/images would be ignored too.
 /Images/
+
+# Original videos: the site uses the web copies in customers/assets/video (tools/video.py)
+/video/
+
+# The GitHub repo is public: notes, backups, reports and secrets stay on this computer
+CLAUDE.md
+PROGRESS.md
+.claude/
+.env
+.env.*
+!.env.example
+*.bak
+/*backup*/
+/*backup*.zip
+/*security*report*
+/reports/
+
+# Source pictures the site does not load
+/customers/assets/originals/

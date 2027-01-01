@@ -1,7 +1,6 @@
-// الغلاف الحي: خلفية الغلاف تتوسع لين تملأ الشاشة، ونبيل يتنقل حسب الكلام، وفي الآخر يرجع كل شي غلاف
+// الغلاف الحي: خلفية الغلاف تتوسع لين تملأ الشاشة، ونبيل يتنقل حسب الكلام
 if (!calm) {
   const V = $('nlv'),
-    B = $('nbg'),
     C = $('cvc'),
     H = V.querySelector('.cvw'),
     q = (c) => C.querySelector(c),
@@ -19,6 +18,8 @@ if (!calm) {
     PX = 17.1, // قلب القطعة العليا، منه ندخل
     PY = 11.08,
     NIGHT = getComputedStyle(R).getPropertyValue('--night').trim() || '#0c0d10',
+    SHEET = new Image(), // نفس ورق المهارات (--sheet)، يرسم به الغلاف
+    FADE = 90, // وين تختفي صورة نبيل من تحت، بالمية من ارتفاعها
     S = [...V.querySelectorAll('.nls')],
     STEP = 62, // الوقت بين كل كلمة والثانية بالملي ثانية
     PN = S.length, // عدد صفحات الكلام
@@ -61,7 +62,7 @@ if (!calm) {
   V.firstElementChild.append(NAR);
   const [PV, NX] = NAR.querySelectorAll('.ar'),
     TK = [...NAR.querySelectorAll('.tk button')];
-  // على الغلاف (0) التالي بس، وبعد آخر صفحة السابق بس
+  // على الغلاف (0) التالي بس، وعلى آخر صفحة السابق بس
   const mark = (i) => {
     PV.setAttribute('aria-disabled', i <= 1);
     NX.setAttribute('aria-disabled', i >= PN);
@@ -69,6 +70,7 @@ if (!calm) {
   };
   // كل كلمة لحالها عشان تضوي بدورها
   for (const e of V.querySelectorAll('.nls [data-ar],.nls [data-en]')) {
+    if (e.closest('.ty-end,.sts')) continue; // هذي تظهر سطر سطر من about.css
     // نصوص about.js مركبة من قطع بأحجام مختلفة، فنقسم كل قطعة في مكانها
     const T = [],
       tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
@@ -84,11 +86,13 @@ if (!calm) {
       x.replaceWith(f);
     }
   }
+  SHEET.src = getComputedStyle($('skills')).backgroundImage.match(/url\("?(.+?)"?\)/)?.[1] || '';
   let E = [],
     P = [],
+    PAT = null,
     st = -1,
     t0 = -1e9,
-    from = [0, 0, 1, 0],
+    from = [0, 0, 1, 0, FADE],
     goal = from,
     now = from,
     on = false,
@@ -109,6 +113,44 @@ if (!calm) {
     home = [(W - pw) / 2, (G - pw * 1.6) / 2 + (roomy.matches ? 22 : -6), 1];
     back = [(W - pw * 1.05) / 2, G / 2 - pw * 0.5, 1.05];
     P = S.map((s) => (flat.matches ? LOW : roomy.matches ? BIG : POS)[s.dataset.l - 1]).map(([x, y, s]) => [(ar() ? x : 1 - x) * W - 0.5 * pw * s, Math.max(y * G, 80) - 0.22 * pw * s, s]);
+    const k = STATS.el;
+    if (k && !roomy.matches) {
+      // الجوال: نبيل تحت صف الأرقام، ووجهه كامل بين الصف والأسهم
+      const y = k.offsetTop + k.offsetHeight + k.offsetParent.offsetTop + 10,
+        z = Math.max(0.6, Math.min(1.15, (NAR.offsetTop - y) / (0.53 * pw)));
+      P[0] = [(ar() ? 0.2 : 0.8) * W - 0.5 * pw * z, y - 0.2 * pw * z, z];
+    }
+    const c = ABOUT.page();
+    if (c) {
+      // صفحة الأفكار على الجوال: النص كامل أول، ونبيل وأعماله ياخذون الباقي فوقه
+      const room = Math.min((NAR.offsetTop - 78) * 0.45, S[c - 1].offsetTop - 90),
+        h = room < 80 ? 0 : room, // أقل من كذا الصورة ما تنفهم
+        z = (h * 0.89) / pw;
+      V.classList.toggle('slim', !h);
+      V.style.setProperty('--ph', h + 'px');
+      P[c - 1] = [(W - pw * z) / 2, 78 + h * 0.2 - 0.22 * pw * z, z];
+    }
+    const t = ABOUT.crew();
+    if (t) {
+      // صفحة الفريق: الصورة كاملة من الشعر (44 من 1080) لآخرها داخل المكان المحجوز، وشعره يطلع عن اللوح شوي
+      const a = t[1].getBoundingClientRect(),
+        b = V.firstElementChild.getBoundingClientRect(),
+        x = a.left - b.left + a.width / 2,
+        y = a.top - b.top,
+        k = (a.height * 1.03) / 1036,
+        z = (720 * k) / 1.04 / pw;
+      V.style.setProperty('--wx', x + 'px');
+      V.style.setProperty('--wt', y + 'px');
+      V.style.setProperty('--wh', a.height + 'px');
+      P[t[0]] = [x - 368 * k + 0.024 * pw * z, y - a.height * 0.03 - 44 * k - 0.155 * pw * z, z];
+    }
+    // صفحة الأفكار: كلامها تحت نبيل، فصورته تذوب في الورق قبل أول سطر
+    const d = S.findIndex((s) => s.dataset.v == 'p2');
+    if (d >= 0) {
+      const [, y, z] = P[d],
+        top = S[d].querySelector('p').getBoundingClientRect().top - V.firstElementChild.getBoundingClientRect().top;
+      P[d][3] = Math.max(30, Math.min(FADE, ((top - 6 - y - 0.155 * pw * z) / (1.56 * pw * z)) * 100));
+    }
     E = S.map((s) => [...s.querySelectorAll(ar() ? '[data-ar] em' : '[data-en] em')]);
     const s0 = st < 0 ? 0 : st;
     to(s0, -1e9);
@@ -125,9 +167,9 @@ if (!calm) {
     mark(i);
     from = now.slice();
     const t = i > 0 && i <= PN ? P[i - 1] : back;
-    DUR = (now[3] > 0.5) == (i > 0 && i <= PN) ? 1150 : 2300; // فتح الشعار وقفله أهدى
+    DUR = (now[3] > 0.5) == (i > 0 && i <= PN) ? (ABOUT.fast(i) ? 500 : 1150) : 2300; // فتح الشعار وقفله أهدى، وصفحة الأفكار على الجوال والختام أسرع
     if (i == 1 && n > 0) seven();
-    goal = [...t, i > 0 && i <= PN ? 1 : 0];
+    goal = [t[0], t[1], t[2], i > 0 && i <= PN ? 1 : 0, t[3] ?? FADE];
   };
   const mix = (n) => {
     const w = DUR > 1200 && goal[3] > 0.5 ? 0.46 : 0, // وقت الدخول يبقى ورا النافذة لين تنفتح، وبعدها يروح مكانه
@@ -169,17 +211,15 @@ if (!calm) {
       const L = cx - (ox - home[0]) * s,
         U = cy - (oy - home[1]) * s,
         H2 = pw * 1.6 * s;
-      let g = X.createLinearGradient(0, U, 0, U + H2);
-      g.addColorStop(0, '#cdced3');
-      g.addColorStop(1, '#8b8d95');
-      X.fillStyle = g;
+      if (!PAT && SHEET.complete && SHEET.naturalWidth) PAT = X.createPattern(SHEET, 'repeat');
+      X.fillStyle = PAT || '#dedede';
       X.beginPath();
       X.roundRect ? X.roundRect(L, U, pw * s, H2, 6) : X.rect(L, U, pw * s, H2);
       X.fill();
       // الشعار: أول ما يوصل الزائر ينرسم خطه بالقلم، وبعدها يمتلي أسود
       const a = cl((n - A0) / 1500),
         ink = o > 0 ? 1 : sm((a - 0.5) / 0.5);
-      g = X.createLinearGradient(cx - PX * q * s, cy - PY * q * s, cx + 16 * q * s, cy + 36 * q * s);
+      const g = X.createLinearGradient(cx - PX * q * s, cy - PY * q * s, cx + 16 * q * s, cy + 36 * q * s);
       g.addColorStop(0, '#1b1d22');
       g.addColorStop(0.7, NIGHT);
       X.fillStyle = g;
@@ -220,30 +260,27 @@ if (!calm) {
     if (COV.on) return;
     const r = V.getBoundingClientRect(),
       go = cl(-r.top / (r.height - G)),
-      i = Math.round(go * (PN + 1));
+      i = Math.round(go * PN);
     if (i != st) to(i, n);
     now = mix(n);
-    const k = now[3]; // 0 غلاف، 1 الشاشة كلها
     IM.style.transform = tf(now);
-    const h = pw * 1.56 * now[2],
-      t = now[1] + 0.155 * pw * now[2];
-    B.style.setProperty('--g0', (t + h * 0.433).toFixed(1) + 'px');
-    B.style.setProperty('--g1', (t + h * 0.74).toFixed(1) + 'px');
+    IM.style.setProperty('--m', now[4].toFixed(1) + '%');
     // الدخول: زوم واحد متصل. o من 0 غلاف إلى 1 الصفحة مفتوحة
     o = Math.max(0, Math.min(1, o + ((goal[3] > 0.5 ? 1 : -1) * Math.min(60, n - ln)) / DUR));
     ln = n;
     CV.style.visibility = o < 1 ? '' : 'hidden';
+    V.classList.toggle('sheet', st > 0 && st < PN && o > 0.6); // علامات التنقل تغمق على الورق
     if (o < 1) paint(o, n);
     S.forEach((s, i) => {
       const me = i + 1 == st,
-        d = n - t0 - (DUR > 1200 ? 2050 : 560); // الكلام يبدأ ونبيل واصل مكانه
+        d = n - t0 - (DUR > 1200 ? 2050 : DUR < 1000 ? 220 : 560); // الكلام يبدأ ونبيل واصل مكانه
       SO[i] = me ? (d > 0 ? 1 : SO[i] < 0.02 ? 0 : SO[i]) : Math.max(0, SO[i] - 0.09);
       s.style.opacity = SO[i].toFixed(3);
       s.style.visibility = SO[i] ? '' : 'hidden';
       ABOUT.show(i, me && d > 0);
       if (me)
         E[i].forEach((m, j) => {
-          const u = cl((d - j * (i ? STEP : 155)) / 380),
+          const u = cl((d - j * (i ? (i + 1 == ABOUT.page() ? 24 : STEP) : 155)) / 380),
             z = 1 - (1 - u) * (1 - u);
           if (m.u === z) return;
           m.u = z;
@@ -253,12 +290,12 @@ if (!calm) {
     });
   };
   // الرقم يطلع من تحت ويتزايد من 1 إلى 7، والكلام يظهر كلمة كلمة معه من أول لحظة لين يوقف
-  const N = $('n7'),
-    NS = N.children.length;
-  N.style.transform = `translateY(${-0.88 * (NS - 1)}em)`;
-  V.style.height = (PN + 1) * 60 + 100 + 'svh';
+  const N = $('n7');
+  N.style.transform = ROLL.at(N.children.length - 1);
+  // بعد آخر صفحة يطلع القسم مع إصبع الزائر على طول، والشعار يسافر معه (TRIP في about.js)
+  V.style.height = PN * 60 + 100 + 'svh';
   V.querySelectorAll(':scope > i').forEach((e) => e.remove());
-  for (let i = 0; i < PN + 2; i++) {
+  for (let i = 0; i <= PN; i++) {
     const e = document.createElement('i');
     e.style.setProperty('--i', i);
     V.append(e);
@@ -266,14 +303,10 @@ if (!calm) {
   let up = null;
   const seven = () => {
     up && up.cancel();
-    const at = (i) => `translateY(${-0.88 * i}em)`,
-      IN = 420, // طلوع رقم 1 مع الكلام
-      ONE = 250, // كل رقم بعده
-      END = 620, // 7 يوقف بهدوء
-      all = IN + Math.max(0, NS - 2) * ONE + END,
-      K = [{ transform: at(-1), offset: 0, easing: 'cubic-bezier(.2,.8,.2,1)' }];
-    for (let i = 0; i < NS; i++) K.push({ transform: at(i), offset: i == NS - 1 ? 1 : (IN + i * ONE) / all, easing: i == NS - 2 ? 'cubic-bezier(.25,1.25,.5,1)' : 'cubic-bezier(.65,0,.15,1)' });
-    up = N.animate(K, { duration: all, delay: DUR > 1200 ? 2050 : 560, fill: 'backwards' });
+    // 1 يطلع مع الكلام، وكل رقم بعده 250، و7 يوقف بهدوء
+    up = ROLL.play(N, 420, 250, 620, DUR > 1200 ? 2050 : 560);
+    // الأرقام تعد بعد ما يوقف 7، ولو الزائر راح لصفحة ثانية تنتظر رجوعه
+    up.finished.then(() => st == 1 && STATS.play()).catch(() => {});
   };
   // كل ما يدخل الزائر على الغلاف يتركب الشعار من جديد
   let seen = false;
@@ -300,9 +333,9 @@ if (!calm) {
   };
   const step = (d) => {
     dispatchEvent(new Event('halt'));
-    const i = Math.max(0, Math.min(PN + 1, st + d)),
+    const i = Math.max(0, Math.min(PN, st + d)),
       r = V.getBoundingClientRect();
-    scrollTo({ top: Math.round(scrollY + r.top + ((r.height - G) * i) / (PN + 1)), behavior: 'instant' });
+    scrollTo({ top: Math.round(scrollY + r.top + ((r.height - G) * i) / PN), behavior: 'instant' });
     to(i, performance.now());
   };
   PV.onclick = () => st > 1 && step(-1);
@@ -314,7 +347,7 @@ if (!calm) {
     e.preventDefault();
     (d > 0 ? NX : PV).click();
   });
-  const can = (d) => pin() && st + d >= 0 && st + d <= PN + 1;
+  const can = (d) => pin() && st + d >= 0 && st + d <= PN;
   let ty = null, // بداية السحبة، و null يعني خلصت أو تركناها للمتصفح
     done = false;
   V.addEventListener('touchstart', () => pin() && R.classList.remove('sf'), { passive: true });
@@ -374,4 +407,7 @@ if (!calm) {
   });
   addEventListener('resize', lay);
   addEventListener('lang', lay);
+  // الخط يوصل متأخر فيتغير ارتفاع الكلام، فنعيد قياس مكان نبيل
+  const eye = new ResizeObserver(lay);
+  V.querySelectorAll('.p2n > p,.tri').forEach((e) => eye.observe(e));
 }

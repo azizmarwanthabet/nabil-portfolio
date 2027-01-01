@@ -19,13 +19,18 @@
 }
 
 /* ===== 1: رقم السنين مليان بأعماله، نفس التصميم الأول ===== */
-#n7 s {
+.nw s {
   background: #15161a url(../assets/mag/about-seven.webp) 50% 0/170% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.nlgo #n7 s {
+/* رقم المهارات فيه أعمال غير اللي في رقم السنين */
+#nsk s {
+  background-image: url(../assets/mag/about-skills.webp);
+}
+.nlgo #n7 s,
+.live #nsk s {
   animation: a7 26s ease-in-out infinite alternate;
 }
 @keyframes a7 {
@@ -81,7 +86,7 @@
   height: var(--h);
   bottom: calc(var(--b) + var(--h) * 1.12);
   overflow: hidden;
-  color: #e6e7ea;
+  color: #0d0e11;
   --h: 9.4svh;
   --b: 4svh;
 }
@@ -160,73 +165,6 @@
   }
 }
 
-/* ===== 4: تخصصات كثيرة وصورة وحدة. الألواح فوق صورة نبيل بالضبط، فتمشي وتكبر معها ===== */
-.cf {
-  position: absolute;
-  top: 15.5cqw;
-  left: -2.4cqw;
-  width: 104cqw;
-  aspect-ratio: 2/3;
-}
-.cf i {
-  position: absolute;
-  top: 6.48%;
-  left: calc(var(--x) / 7.2 * 1%);
-  width: 29.17%;
-  height: 56.48%;
-  background: url(../assets/mag/about-craft.webp) calc(var(--i) / 7 * 100%) 0/800% 100%;
-  clip-path: inset(100% 0 0);
-  transform: translateY(9%);
-  transition:
-    clip-path 0.45s cubic-bezier(0.5, 0, 0.2, 1),
-    transform 0s 0.5s;
-}
-.cf i:nth-child(even) {
-  clip-path: inset(0 0 100%);
-  transform: translateY(-9%);
-}
-/* كل لوح ينكشف من جهته، وبعدها كلهم يستقرون على خط واحد */
-.craft .cf i,
-.a-play > .cf i {
-  clip-path: inset(0);
-  transform: none;
-  transition:
-    clip-path 1.1s cubic-bezier(0.6, 0, 0.15, 1) var(--d),
-    transform 0.9s cubic-bezier(0.7, 0, 0.1, 1) 1.5s;
-}
-.nls > .abv > .cf {
-  inset: auto auto 0 50%;
-  width: auto;
-  height: 82%;
-  transform: translateX(-50%);
-}
-
-@media (max-width: 860px) and (min-height: 501px), (max-width: 860px) and (orientation: portrait), (max-aspect-ratio: 1199/1000) and (min-height: 501px), (max-aspect-ratio: 1199/1000) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
-  /* الجوال ضيق: أربعة تخصصات تصير صف فوق نبيل، والرسم والطباعة على جنبيه */
-  .nlgo .cf i:is(:nth-child(2), :nth-child(3), :nth-child(6), :nth-child(7)) {
-    top: -7.87%;
-    left: calc(var(--m) / 7.2 * 1%);
-    width: 21.1%;
-    height: 13.6%;
-    background-size: 800% 300%;
-    background-position-y: 50%;
-  }
-  .nlgo .cf i:nth-child(2) {
-    --m: 47;
-    background-position-y: 57%;
-  }
-  .nlgo .cf i:nth-child(3) {
-    --m: 207;
-  }
-  .nlgo .cf i:nth-child(6) {
-    --m: 367;
-  }
-  .nlgo .cf i:nth-child(7) {
-    --m: 527;
-    background-position-y: 23%;
-  }
-}
-
 /* ===== الكلام ===== */
 .ty p > span > span,
 .ty .t-c > span {
@@ -239,11 +177,11 @@
 .nls.ty p {
   --s: clamp(14px, min(4vw, 2svh), 17px);
   font-size: var(--s);
-  font-weight: 500;
+  font-weight: var(--w-read);
   line-height: 1.6;
 }
 .ty :is(.t-x, .t-hol, .t-l, .t-m) {
-  font-weight: 900;
+  font-weight: var(--w-title);
   line-height: 1.3;
 }
 [lang='en'] .ty :is(.t-x, .t-hol, .t-l) {
@@ -256,7 +194,7 @@
 
 /* 1: الرقم والاسم. المسمى داخل إطار تحديد مثل أي نص تحت يد المصمم */
 .nls h2.nm .nl:first-child {
-  font-weight: 900;
+  font-weight: var(--w-title);
   font-size: 1.24em;
 }
 .nls h2.nm .nl + .nl {
@@ -264,7 +202,7 @@
   margin-top: 8px;
   padding: 3px 14px;
   font-size: 0.92em;
-  font-weight: 400;
+  font-weight: var(--w-label);
   --k: linear-gradient(currentColor, currentColor);
   background:
     var(--k) 0 0/7px 7px,
@@ -278,7 +216,57 @@
   background-repeat: no-repeat;
 }
 
-/* 2: الإبداع بخط اليد، والدقة بين خطي قياس */
+/* أرقام نبيل: عمل، صورة، مجال. ثلاثة أعمدة متساوية وبينها خط شعرة */
+.sts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  min-height: 44px;
+  margin-top: 14px;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+.sts > span + span {
+  border-inline-start: 1px solid rgb(13 14 17/0.3);
+}
+.sts b {
+  display: block;
+  font-weight: var(--w-title);
+  font-size: clamp(28px, 8.2vw, 34px);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.sts small {
+  display: block;
+  font-weight: var(--w-label);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sts:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.nlgo .sts {
+  opacity: 0;
+}
+.nlgo .sts.on {
+  opacity: 1;
+  transition: opacity 0.3s;
+}
+.nls:not(.nlgo *) .sts > span + span {
+  border-color: rgb(255 255 255/0.3);
+}
+@media (min-width: 861px) and (min-aspect-ratio: 6/5), (max-height: 500px) and (orientation: landscape) {
+  .nlgo .sts {
+    width: min(100%, 38vw);
+    margin-top: min(3svh, 28px);
+  }
+  .sts b {
+    font-size: clamp(28px, min(3.4vw, 5.6svh), 48px);
+  }
+}
+
+/* 2: خطه وأوزانه في آخر الملف */
 .ty :is(.t-x, .t-l) {
   white-space: nowrap;
 }
@@ -297,48 +285,7 @@
   gap: 0.9em;
   margin-top: 4px;
 }
-.ty-p1 .t-art {
-  font-family: 'Aref Ruqaa', Alx, serif;
-  font-weight: 700;
-  font-size: min(13vw, 7svh);
-  line-height: 1.35;
-}
-[lang='en'] .ty-p1 .t-art {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: min(9.4vw, 5.4svh);
-}
-.ty-p1 .t-tec {
-  position: relative;
-  padding: 4px 10px;
-  font-weight: 300;
-  font-size: min(5.8vw, 3.2svh);
-  line-height: 1.5;
-}
-[lang='en'] .ty-p1 .t-tec {
-  font-size: min(3.7vw, 2.6svh);
-  white-space: nowrap;
-}
-.t-tec::before,
-.t-tec::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  height: 7px;
-  border-inline: 1.5px solid;
-  background: linear-gradient(currentColor, currentColor) 50% 50%/100% 1.5px no-repeat;
-  transform: scaleX(0);
-}
-.t-tec::before {
-  top: -3px;
-}
-.t-tec::after {
-  bottom: -3px;
-}
-.a-play .t-tec::before,
-.a-play .t-tec::after {
-  transform: none;
-  transition: transform 0.9s var(--e) 0.7s;
-}
+
 .nlgo .ty-p1.nls[data-l='2'] {
   inset-inline: 18px;
   top: 76px;
@@ -360,14 +307,14 @@
 }
 .ty-p1 .t-have {
   margin-top: min(2.6svh, 20px);
-  font-weight: 700;
+  font-weight: var(--w-read);
 }
 /* سطور الخبرة: كلام كبير بينه خطوط شعرة */
 .ty-p1 .t-k {
   display: block;
   padding: 0.24em 0;
   border-bottom: 1px solid rgb(13 14 17/0.35);
-  font-weight: 800;
+  font-weight: var(--w-read);
   font-size: min(4.1vw, 2.5svh);
   line-height: 1.45;
 }
@@ -385,7 +332,7 @@
   display: block;
   height: min(2.6svh, 24px);
   margin-top: 2px;
-  background: linear-gradient(90deg, #fff 50%, #55575f 50%) 100% 0/200% 100%;
+  background: linear-gradient(90deg, var(--hi) 50%, var(--off) 50%) 100% 0/200% 100%;
   -webkit-mask: var(--wave) 0 50%/auto 100% repeat-x;
   mask: var(--wave) 0 50%/auto 100% repeat-x;
   --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' width='120' height='24'%3E%3Cpath stroke='%23000' stroke-width='2' stroke-linecap='round' d='M3 10v4M9 7v10M15 3v18M21 8v8M27 10v4M33 5v14M39 2v20M45 6v12M51 9v6M57 11v2M63 8v8M69 4v16M75 7v10M81 10v4M87 5v14M93 1v22M99 6v12M105 9v6M111 4v16M117 9v6'/%3E%3C/svg%3E");
@@ -395,7 +342,23 @@
   transition: background-position 5s linear 1.4s;
 }
 
-/* 3: الفكرة مفرغة، والتصميم مليان */
+/* 3: الفكرة مفرغة، والتصميم مليان. ألوانها: فاتحة على الأسود (بدون حركة)، وغامقة على الورق */
+.nls.ty-p2 {
+  --hi: #fff;
+  --lo: #8c8d93;
+  --tx: #c9cace;
+  --off: #55575f;
+  --hole: var(--night);
+  --edge: #e6e7ea;
+}
+.nlgo .nls.ty-p2 {
+  --hi: #0d0e11;
+  --lo: #50525a;
+  --tx: #2b2c31;
+  --off: #8d8f96;
+  --hole: var(--paper);
+  --edge: #0d0e11;
+}
 .ty-p2 .t-row {
   display: flex !important;
   flex-wrap: wrap;
@@ -409,12 +372,9 @@
   font-size: min(9.8vw, 6svh);
 }
 .ty-p2 .t-hol {
-  color: var(--night);
-  -webkit-text-stroke: 3px #e6e7ea;
+  color: var(--hole);
+  -webkit-text-stroke: 3px var(--edge);
   paint-order: stroke;
-}
-.nlgo .ty-p2 .t-hol {
-  color: #08090b;
 }
 .ty-p2 .t-cols {
   margin-top: 6px;
@@ -423,7 +383,8 @@
   margin-top: 8px;
 }
 .ty-p2 .t-s {
-  color: #c9cace;
+  font-weight: var(--w-body);
+  color: var(--tx);
 }
 .ty-p2 .t-m {
   font-size: min(6.6vw, 3.4svh);
@@ -432,11 +393,10 @@
   font-size: min(5.8vw, 2.9svh);
 }
 /* آخر جملة «تأثير بصري قوي» بلمعة الفضة */
-.ty-p2 .t-c:last-child .t-m em,
-.ty-p3 .t-l em {
+.ty-p2 .t-c:last-child .t-m em {
   padding-block: 0.35em;
   margin-block: -0.35em;
-  background: linear-gradient(165deg, #fff 25%, #8c8d93 75%);
+  background: linear-gradient(165deg, var(--hi) 25%, var(--lo) 75%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -447,7 +407,7 @@
   inset-inline: 20px;
 }
 
-/* 4: كل كلمة أكبر من اللي قبلها، مثل المهارة */
+/* 4: فريق إبداعي */
 .ty-p3 .t-x {
   font-size: min(14.2vw, 8svh);
   line-height: 1.42;
@@ -456,25 +416,7 @@
   font-size: min(12.6vw, 7.4svh);
   line-height: 1.12;
 }
-.ty-p3 .t-grow {
-  font-weight: 700;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-@media (max-width: 860px) and (min-height: 501px), (max-width: 860px) and (orientation: portrait), (max-aspect-ratio: 1199/1000) and (min-height: 501px), (max-aspect-ratio: 1199/1000) and (orientation: portrait) {
-  [lang='en'] .ty-p3 .t-grow {
-    font-size: 0.88em;
-  }
-}
-.ty-p3 .t-l {
-  font-size: min(8.2vw, 4svh);
-}
-[lang='en'] .ty-p3 .t-l {
-  font-size: min(7.2vw, 3.8svh);
-}
-.nlgo .ty-p3 .t-l em {
-  background-image: linear-gradient(165deg, #0d0e11 30%, #4a4c54);
-}
+
 .nlgo .ty-p3.nls[data-l='4'] {
   top: 74px;
   height: calc(41svh - 78px);
@@ -482,7 +424,7 @@
 }
 .nlgo .ty-p3.nls[data-l='4'] p {
   font-size: var(--s);
-  font-weight: 500;
+  font-weight: var(--w-read);
 }
 
 @media (min-width: 861px) and (min-aspect-ratio: 6/5), (max-height: 500px) and (orientation: landscape) {
@@ -505,18 +447,7 @@
   [lang='en'] .ty-p1 .t-x {
     font-size: min(5.9vw, 11svh);
   }
-  .ty-p1 .t-art {
-    font-size: min(5.4vw, 9.4svh);
-  }
-  [lang='en'] .ty-p1 .t-art {
-    font-size: min(4.1vw, 7.4svh);
-  }
-  .ty-p1 .t-tec {
-    font-size: min(2.9vw, 5svh);
-  }
-  [lang='en'] .ty-p1 .t-tec {
-    font-size: min(1.9vw, 3.4svh);
-  }
+
   .nlgo .ty-p1.nls[data-l='2'] {
     inset-inline: auto 7vw;
     width: 47vw;
@@ -559,10 +490,7 @@
   [lang='en'] .ty-p3 .t-x {
     font-size: min(8.4vw, (48svh - 78px) * 0.3);
   }
-  .ty-p3 .t-l,
-  [lang='en'] .ty-p3 .t-l {
-    font-size: min(3.9vw, 6svh);
-  }
+  
   .nlgo .ty-p3.nls[data-l='4'] {
     top: 78px;
     height: calc(48svh - 78px);
@@ -635,7 +563,6 @@
   .nlgo .nls h2.nm {
     margin-top: 1svh;
     font-size: min(3.3vw, 5.6svh);
-    color: #f6f6f7;
     white-space: nowrap;
   }
   .nlgo .nls .nt strong,
@@ -745,7 +672,7 @@
   height: 4px;
   border-radius: 4px;
   background: #fff;
-  opacity: 0.4;
+  opacity: var(--dim, 0.4);
   transition:
     width 0.45s var(--e),
     opacity 0.3s;
@@ -756,6 +683,14 @@
 .nar .tk button[aria-current]::before {
   width: 38px;
   opacity: 1;
+}
+/* على الورق: علامات غامقة، وحولها خط فاتح عشان تبان فوق جاكيت نبيل */
+.sheet .nar .tk button::before {
+  background: #0d0e11;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255/0.75);
+}
+.sheet .nar {
+  --dim: 0.55;
 }
 @media (hover: hover) {
   .nar .ar:not([aria-disabled='true']):hover {
@@ -794,11 +729,10 @@
   }
 }
 
-
 /* بدون حركة: الصفحات تحت بعض، والمشهد تحت كلامه على خلفية الغلاف ومعه نبيل */
 .nls > .abv {
   border-radius: 14px;
-  background: linear-gradient(#cdced3, #8b8d95);
+  background: var(--sheet);
 }
 .nls > .abv .he {
   position: absolute;
@@ -819,178 +753,6 @@
   border-color: rgb(255 255 255/0.3);
 }
 
-/* ===== 5: الختام: الكلام يخلص واللون يبدأ ===== */
-.nlgo .abv-end {
-  background: #050608;
-  transition: opacity 0.9s;
-}
-.abv-end .wl {
-  position: absolute;
-  left: -10vw;
-  top: 8svh;
-  width: 130vw;
-  transform: rotate(-7deg);
-  opacity: 0.2;
-}
-.abv-end .wl + .wl {
-  top: 56svh;
-}
-.abv-end .wl i {
-  display: flex;
-  gap: 2.4svh;
-  width: max-content;
-  will-change: transform;
-}
-.abv-end .wl img {
-  flex: none;
-  width: auto;
-  height: 38svh;
-  border-radius: 6px;
-}
-.abv-end.a-play .wl i {
-  animation: awl 90s linear infinite;
-}
-.abv-end.a-play .wl + .wl i {
-  animation-direction: reverse;
-}
-@keyframes awl {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-/* عتمة على الجدار: الوسط للكلام */
-.abv-end::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(60% 55% at 50% 50%, #050608 35%, rgb(5 6 8/0.35));
-}
-.ty-end {
-  align-items: center;
-  text-align: center;
-  color: #f6f6f7;
-}
-.nlgo .ty-end.nls {
-  inset: 70px 16px 140px;
-  color: #f6f6f7;
-}
-.ty-end .t-hol {
-  color: #050608;
-  -webkit-text-stroke: 2.4px #d9dade;
-  paint-order: stroke;
-  font-size: min(9.6vw, 5.4svh);
-  white-space: nowrap;
-}
-.ty-end .t-row {
-  display: flex !important;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.6em;
-  font-size: min(6.4vw, 4svh);
-  font-weight: 800;
-}
-.ty-end .t-lon {
-  font-weight: 900;
-  font-size: min(29vw, 17svh);
-  line-height: 1.45;
-  /* توصل رمادية، وبعدها يغمرها اللون */
-  filter: grayscale(1) brightness(0.8);
-}
-[lang='en'] .ty-end .t-lon {
-  font-size: min(20vw, 13svh);
-  line-height: 1.2;
-  letter-spacing: -0.05em;
-}
-.ty-end .t-lon:not(:has(em)),
-.ty-end .t-lon em {
-  padding: 0 0.05em;
-  background: url(../assets/mag/about-color.webp) 30% 50%/auto 118%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.ty-end.a-play .t-lon {
-  filter: none;
-  transition: filter 1.6s 1.5s;
-}
-.ty-end .t-s {
-  color: #c9cace;
-}
-.cta {
-  display: inline-flex;
-  align-items: center;
-  align-self: center;
-  gap: 14px;
-  margin-top: min(4svh, 34px);
-  padding: 13px 26px;
-  border-radius: 17px;
-  background: #f1f1f1;
-  color: #111113;
-  font-weight: 800;
-  font-size: 18px;
-  line-height: 1.6;
-  text-decoration: none;
-  opacity: 0;
-  transform: translateY(18px);
-}
-.a-play .cta {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.6s 2.3s,
-    transform 0.9s var(--e) 2.3s;
-}
-.cta svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: translate 0.4s var(--e);
-}
-[lang='en'] .cta svg {
-  transform: scaleX(-1);
-}
-.cta:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 4px;
-}
-@media (hover: hover) {
-  .cta:hover svg {
-    translate: -6px 0;
-  }
-  [lang='en'] .cta:hover svg {
-    translate: 6px 0;
-  }
-}
-@media (min-width: 861px) and (min-aspect-ratio: 6/5), (max-height: 500px) and (orientation: landscape) {
-  .nlgo .ty-end.nls {
-    inset: 80px 8vw 56px;
-  }
-  .ty-end .t-hol {
-    font-size: min(5.4vw, 9svh);
-  }
-  .ty-end .t-row {
-    font-size: min(4.4vw, 7.4svh);
-  }
-  .ty-end .t-lon,
-  [lang='en'] .ty-end .t-lon {
-    font-size: min(17vw, 28svh);
-  }
-}
-@media (max-width: 860px) and (min-height: 501px), (max-width: 860px) and (orientation: portrait), (max-aspect-ratio: 1199/1000) and (min-height: 501px), (max-aspect-ratio: 1199/1000) and (orientation: portrait) {
-  .ty-end .t-row {
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-  }
-  .ty-end .t-lon {
-    margin-top: -0.12em;
-    white-space: nowrap;
-  }
-}
 /* جوال قصير: نفس الكلام بمسافات أضيق */
 @media (max-width: 860px) and (max-height: 740px) and (min-height: 501px) {
   .nls.ty-p1 p {
@@ -1001,10 +763,7 @@
     font-size: min(13vw, 8svh);
     line-height: 1.2;
   }
-  .ty-p1 .t-art {
-    font-size: 5.6svh;
-    line-height: 1.25;
-  }
+  
   .ty-p1 .t-have {
     margin-top: 6px;
   }
@@ -1050,9 +809,7 @@
   [lang='en'] .ty-p1 .t-x {
     font-size: min(11vw, 7.6svh);
   }
-  .ty-p1 .t-art {
-    font-size: 5.4svh;
-  }
+  
   .ty-p1 .t-k {
     padding: 0.14em 0;
     font-size: 2.2svh;
@@ -1063,9 +820,7 @@
   .ty-p1 .t-x {
     font-size: min(6.4vw, 11svh);
   }
-  .ty-p1 .t-art {
-    font-size: min(4.6vw, 7.6svh);
-  }
+  
   .ty-p1 .t-have {
     margin-top: 6px;
   }
@@ -1105,11 +860,7 @@
     scale: 1.4;
     transform-origin: 0 100%;
   }
-  .cta {
-    padding: 20px 40px;
-    border-radius: 24px;
-    font-size: 27px;
-  }
+  
 }
 /* أصغر الجوالات */
 @media (max-width: 860px) and (min-height: 501px) and (max-height: 600px) {
@@ -1217,15 +968,7 @@
   [lang='en'] .ty-p1 .t-x {
     font-size: min(6.2vw, 12svh);
   }
-  .ty-p1 .t-art,
-  [lang='en'] .ty-p1 .t-art {
-    font-size: min(4.6vw, 9svh);
-  }
-  .ty-p1 .t-tec,
-  [lang='en'] .ty-p1 .t-tec {
-    font-size: max(13px, min(2.2vw, 4.6svh));
-    white-space: nowrap;
-  }
+
   .ty-p1 .t-k {
     font-size: max(13px, 3.8svh);
   }
@@ -1286,36 +1029,12 @@
   [lang='en'] .ty-p3 .t-x {
     font-size: min(7.2vw, 14svh);
   }
-  .ty-p3 .t-l,
-  [lang='en'] .ty-p3 .t-l {
-    font-size: min(4.2vw, 7.4svh);
-  }
+  
   [lang='en'] .ty-p3 .t-x {
     font-size: min(5.6vw, 14svh);
   }
-  [lang='en'] .ty-p3 .t-l {
-    font-size: min(3.4vw, 7.4svh);
-  }
-  .nlgo .cf i:is(:first-child, :last-child) {
-    visibility: hidden;
-  }
-  .nlgo .ty-end.nls {
-    inset: 54px 60px 32px;
-  }
-  .ty-end .t-hol {
-    font-size: min(5.4vw, 9svh);
-  }
-  .ty-end .t-lon,
-  [lang='en'] .ty-end .t-lon {
-    font-size: min(17vw, 24svh);
-    line-height: 1.3;
-  }
-  .cta {
-    margin-top: 6px;
-    min-height: 44px;
-    padding: 7px 22px;
-    font-size: 16px;
-  }
+  
+
 }
 /* أصغر جوال مقلوب */
 @media (max-height: 340px) and (orientation: landscape) {
@@ -1331,7 +1050,681 @@
   [lang='en'] .ty-p2 :is(.t-hol, .t-x) {
     font-size: min(4.8vw, 9svh);
   }
-  [lang='en'] .ty-p3 .t-grow {
-    font-size: 0.8em;
+  
+}
+
+/* ===== صفحة «متخصص في ابتكار»: الترتيب بالحجم والوزن بس ===== */
+.ty-p1 .t-s {
+  font-weight: var(--w-read);
+  font-size: max(16px, 1em);
+}
+.ty-p1 .t-x,
+[lang='en'] .ty-p1 .t-x {
+  font-weight: var(--w-head);
+  letter-spacing: 0;
+}
+.ty-p1 .t-row {
+  flex-wrap: wrap;
+  gap: 0 0.28em;
+  font-weight: var(--w-head);
+  font-size: min(7vw, 3.7svh);
+  line-height: 1.5;
+}
+[lang='en'] .ty-p1 .t-row {
+  font-size: min(5vw, 3svh);
+}
+.ty-p1 .t-k {
+  font-weight: var(--w-read);
+}
+@media (max-width: 860px) and (orientation: portrait) {
+  .ty-p1 .t-k {
+    font-size: max(16px, min(4.1vw, 2.5svh));
   }
+}
+@media (min-width: 861px) and (min-aspect-ratio: 6/5), (max-height: 500px) and (orientation: landscape) {
+  .ty-p1 .t-row {
+    font-size: min(3.8vw, 6.6svh);
+  }
+  [lang='en'] .ty-p1 .t-row {
+    font-size: min(2.5vw, 4.6svh);
+  }
+}
+
+/* ===== صفحة الأفكار على الجوال: نبيل وثلاثة أعمال فوق، والنص كامل تحتهم: عنوان وثلاث مجموعات ===== */
+@media (max-width: 767px) and (min-height: 501px), (max-width: 767px) and (orientation: portrait) {
+  [lang] .nlgo .nls.p2n[data-l='3'] {
+    top: auto;
+    /* فوق الأسهم بـ24: الأسهم على 88 وارتفاعها 46 */
+    bottom: calc(158px + env(safe-area-inset-bottom));
+    inset-inline: 24px;
+    isolation: isolate;
+  }
+  [lang] .nls.p2n p {
+    --s: 16px;
+    color: var(--tx);
+    font-size: var(--s);
+    font-weight: var(--w-read);
+    line-height: 1.55;
+  }
+  [lang='en'] .nls.p2n p {
+    line-height: 1.32;
+  }
+  /* الكلام يمشي متصل داخل كل مجموعة، والعنوان وحده بسطره */
+  .p2n p :is(.t-s, .t-row, .t-hol, .t-m) {
+    display: inline !important;
+  }
+  .nls.p2n p :is(.t-s, .t-hol, .t-m) {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: 0;
+    -webkit-text-stroke: 0;
+    text-wrap: wrap;
+  }
+  .nls.p2n p .t-m,
+  .nls.p2n p .t-c:last-child .t-m em {
+    background: none;
+    color: var(--hi);
+    font-weight: var(--w-head);
+  }
+  .p2n .t-c:last-child .t-m em {
+    padding: 0;
+    margin: 0;
+  }
+  .p2n .t-wave::after {
+    display: none;
+  }
+  [lang] .nls.p2n p .t-x {
+    display: block;
+    color: var(--hi);
+    font-weight: var(--w-title);
+    font-size: clamp(36px, 12.4vw, 56px);
+    line-height: 1.4;
+  }
+  [lang='en'] .nls.p2n p .t-x {
+    margin: 2px 0 4px;
+    font-size: clamp(32px, 10.4vw, 48px);
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+  .p2n :is(.t-cols, .t-c) {
+    display: block;
+  }
+  .p2n .t-cols {
+    margin-top: 6px;
+  }
+  .nls.p2n .t-c + .t-c {
+    margin-top: 12px;
+  }
+  /* --ph من mag.js: اللي يبقى فوق النص */
+  [lang] .nlgo .abv-p2 {
+    top: 78px;
+    inset-inline: 0;
+    width: min(100% - 48px, max(var(--ph) * 1.45, 230px));
+    height: var(--ph);
+    margin: 0 auto;
+    perspective: none;
+  }
+  .abv-p2 .fly {
+    display: none;
+  }
+  /* أصغر الجوالات: النص ياخذ المساحة كلها */
+  .nlgo.slim .abv-p2 {
+    visibility: hidden;
+  }
+  [lang] .abv-p2 .fly[class*=' k'] {
+    display: block;
+    top: auto;
+    left: 0;
+    width: 30%;
+    filter: none;
+    transform: translateY(14px);
+  }
+  [lang] .abv-p2 .fly.k1 {
+    top: 14%;
+  }
+  [lang] .abv-p2 .fly.k2 {
+    left: 71%;
+    top: 30%;
+    width: 29%;
+  }
+  [lang] .abv-p2 .fly.k3 {
+    left: 74%;
+    top: 0;
+    width: 20%;
+  }
+  [lang] .abv-p2.a-play .fly[class*=' k'] {
+    transform: none;
+    transition:
+      opacity 0.35s,
+      transform 0.35s var(--e);
+  }
+  [lang] .nlgo .abv-p2.a-play .fly img {
+    animation: none;
+  }
+  /* بدون حركة: المشهد فوق والكلام تحته */
+  .nls.p2n:not(.nlgo *) {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .nls.p2n > .abv {
+    height: 300px;
+    margin: 0 0 24px;
+  }
+}
+
+/* ===== صفحة الفريق: عنوان وكلام، وتحتهم نبيل واقف قدام ألواح التخصصات وذراعينه كاملة ===== */
+.ty-p3 .t-x + .t-s {
+  margin-top: 0.4em;
+}
+/* نقط الياء تنزل تحت السطر، فتاخذ مكانها */
+[lang='ar'] .ty-p3 .t-x {
+  padding-bottom: 0.2em;
+}
+[lang='en'] .ty-p3 .t-x {
+  font-size: min(6.2vw, 7.4svh);
+  letter-spacing: 0;
+}
+/* المكان المحجوز: كل اللي يبقى بين الكلام والأسهم */
+.tri {
+  display: none;
+}
+.nlgo .tri {
+  display: block;
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: calc((100vw - 56px) / 0.72);
+  margin-top: 34px;
+}
+.nlgo .nls.p3n[data-l='4'] {
+  top: 78px;
+  bottom: calc(158px + env(safe-area-inset-bottom));
+  height: auto;
+}
+.nlgo .y4.craft img {
+  -webkit-mask-image: linear-gradient(#000 90%, transparent);
+  mask-image: linear-gradient(#000 90%, transparent);
+}
+/* --wx --wt --wh من mag.js: وسط المكان وأعلاه وارتفاعه */
+.wall {
+  position: absolute;
+  top: var(--wt);
+  left: var(--wx);
+  height: var(--wh);
+  display: flex;
+  gap: 8px;
+  direction: ltr;
+  transform: translateX(-50%);
+  -webkit-mask: linear-gradient(#000 80%, transparent 97%);
+  mask: linear-gradient(#000 80%, transparent 97%);
+}
+.wall i {
+  position: relative;
+  flex: none;
+  /* اللوح بمقاسه، وعلى الشاشات العريضة يوسع لين يغطي العرض */
+  width: max(var(--wh) * 0.344, (100vw - var(--wh) * 0.72) / 8);
+  overflow: hidden;
+  border-radius: 14px;
+}
+.wall .mid {
+  /* عرض الذراعين من صورة نبيل وزيادة بسيطة */
+  width: calc(var(--wh) * 0.72);
+}
+.wall b {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 420/1220;
+  background: url(../assets/mag/about-craft.webp) calc(var(--i) / 7 * 100%) 0/800% 100%;
+}
+/* لوحين جنب نبيل فيهم كتفه مرسوم، ناخذ اللي فوق الكتف بس */
+.wall i:nth-child(4) b,
+.wall i:nth-child(6) b {
+  width: 166%;
+}
+.wall i:nth-child(4) b {
+  left: auto;
+  right: 0;
+}
+/* كل لوح ينكشف من جهته */
+.nlgo .wall i:not(.mid) {
+  clip-path: inset(100% 0 0 round 14px);
+}
+.nlgo .wall i:not(.mid):nth-child(even) {
+  clip-path: inset(0 0 100% round 14px);
+}
+.nlgo .a-play .wall i:not(.mid) {
+  clip-path: inset(0 round 14px);
+  transition: clip-path 0.9s cubic-bezier(0.6, 0, 0.15, 1) var(--d);
+}
+@media (min-width: 861px) and (min-aspect-ratio: 6/5), (max-height: 500px) and (orientation: landscape) {
+  [lang='en'] .ty-p3 .t-x {
+    font-size: min(7.4vw, (48svh - 78px) * 0.3);
+  }
+  .nlgo .nls.p3n[data-l='4'] {
+    top: 84px;
+    bottom: 48px;
+  }
+  .nlgo .tri {
+    margin-top: 5svh;
+  }
+}
+@media (min-width: 2200px) {
+  .nlgo .nls.p3n[data-l='4'] {
+    top: 124px;
+    bottom: 84px;
+  }
+}
+/* جوال مقلوب: الكلام في جهة ونبيل في الجهة الثانية */
+@media (max-height: 500px) and (orientation: landscape) {
+  [lang='en'] .ty-p3 .t-x {
+    font-size: min(3vw, 14svh);
+  }
+  .nlgo .nls.p3n[data-l='4'] {
+    top: 56px;
+    bottom: 32px;
+  }
+  .nlgo .tri {
+    position: absolute;
+    inset-block: 14px 0;
+    inset-inline-end: calc(56px - 42vw);
+    width: 36vw;
+    margin: 0;
+    max-height: none;
+  }
+  .wall i:is(:nth-child(-n + 3), :nth-child(n + 7)) {
+    display: none;
+  }
+}
+@media (max-width: 767px) and (min-height: 501px), (max-width: 767px) and (orientation: portrait) {
+  .nlgo .nls.p3n[data-l='4'] {
+    inset-inline: 24px;
+  }
+  .p3n .t-x,
+  [lang='en'] .p3n .t-x {
+    font-size: min(12.6vw, 7.4svh);
+    line-height: 1.4;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  [lang='en'] .p3n .t-x {
+    font-size: min(11.4vw, 6svh);
+    line-height: 1.15;
+  }
+  .p3n .t-s {
+    font-size: max(16px, min(4.3vw, 2.1svh));
+    text-wrap: balance;
+  }
+  .p3n:not(.nlgo *) p {
+    text-align: center;
+  }
+}
+/* بدون حركة: نفس الوقفة بمقاس ثابت */
+.nls > .abv-p3 {
+  --wx: 50%;
+  --wt: 36px;
+  --wh: 360px;
+}
+.nls > .abv-p3 .he {
+  top: 9px;
+  bottom: auto;
+  height: 386px;
+  max-width: none;
+  -webkit-mask: linear-gradient(#000 90%, transparent);
+  mask: linear-gradient(#000 90%, transparent);
+}
+
+/* ===== الختام: أعمال نبيل تمشي بهدوء، وفوقها طبقة سوداء والشعار أبيض. التركيب في about.js (LOGO و WALL) ===== */
+.lvs {
+  /* سواد الطبقة فوق الأعمال */
+  --veil: 0.7;
+  /* أعلى الشعار وارتفاعه: في النصف العلوي، والكلام تحته */
+  --lt: calc(84px + env(safe-area-inset-top, 0px) + 1svh);
+  --lh: min(36svh, 100vw, 100svh - 478px - env(safe-area-inset-bottom, 0px));
+}
+.nlgo .abv-end,
+.nls > .abv-end {
+  background: #000;
+}
+.wks {
+  --gap: 8px;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: var(--gap);
+  padding: 0 var(--gap);
+  overflow: hidden;
+  direction: ltr;
+}
+.wks > div {
+  flex: 1 1 0;
+  min-width: 0;
+  height: max-content;
+}
+.wks img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: var(--gap);
+  border-radius: 8px;
+}
+/* عمود يطلع وجاره ينزل. نص العمود نسخة كاملة، فالإعادة ما تبان */
+.nlgo .wks > div {
+  animation: wks var(--s) linear infinite paused;
+  will-change: transform;
+}
+.nlgo .wks > div:nth-child(even) {
+  /* واقف من تحت وينزل، فالمتصفح يرسم أعماله من أول لحظة */
+  align-self: flex-end;
+  animation-name: wks2;
+}
+.nlgo .wks.go > div {
+  animation-play-state: running;
+}
+@keyframes wks {
+  to {
+    transform: translateY(-50%);
+  }
+}
+@keyframes wks2 {
+  to {
+    transform: translateY(50%);
+  }
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--veil);
+}
+.nmk,
+.gate {
+  position: absolute;
+  top: var(--lt);
+  left: 50%;
+  height: var(--lh);
+  aspect-ratio: 54/66;
+  transform: translateX(-50%);
+}
+.gate {
+  cursor: pointer;
+}
+.nmk {
+  overflow: visible;
+  fill: none;
+}
+.nmk .ol,
+.nmk .dot {
+  fill: #fff;
+}
+.nmk .pc,
+.nmk .dot {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+/* الخط الواحد: ذيله يلحقه، وفي الآخر يصير حدود القطع نفسها ويختفي داخل بياضها */
+.nmk .one {
+  stroke: #fff;
+  stroke-width: 0.26;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.nmk .dot,
+.nlgo .nmk .ol {
+  opacity: 0;
+}
+.nlgo .a-play .nmk .one {
+  animation: pen 1.15s cubic-bezier(0.35, 0, 0.65, 1) both;
+}
+@keyframes pen {
+  0% {
+    opacity: 1;
+    stroke-dasharray: 0 0 0 var(--full);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dasharray: 0 var(--pre) var(--body) var(--full);
+  }
+}
+.nlgo .a-play .nmk .dot {
+  animation: dot calc(1.35s - var(--t) * 1.1s) calc(var(--t) * 1.1s) both;
+}
+@keyframes dot {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+/* القطع تمتلي أبيض وحدة ورا الثانية */
+.nlgo .a-play .nmk .ol {
+  opacity: 1;
+  transition: opacity 0.35s ease-out calc(0.95s + var(--i) * 0.08s);
+}
+/* رجع من رحلته: كامل بدون رسم */
+.nlgo .a-play .nmk.still :is(.one, .dot) {
+  animation: none;
+}
+.nlgo .a-play .nmk.still .ol {
+  transition: none;
+}
+/* الخروج للمهارات: نفس الشعار يطلع لهالطبقة فوق الموقع، ومكانه وحجمه من TRIP في about.js */
+.trip {
+  position: fixed;
+  z-index: 86;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.trip .nmk {
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  /* ظل ثابت يبيّن بياضه فوق ورق المهارات الفاتح */
+  filter: drop-shadow(0 0 12px rgb(0 0 0/0.6));
+  transition: opacity 0.2s;
+  will-change: transform, opacity;
+}
+/* نزل: الورقة تنور مرة، والشعار الصغير يذوب ورسمة الورقة تطلع من نفس مكانه وحجمه */
+.trip .nmk.in {
+  opacity: 0;
+  transition: opacity 0.25s 0.3s;
+}
+#sk li:first-child path.f {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition:
+    opacity 0.25s 0.35s,
+    transform 0.4s 0.35s var(--e);
+}
+#sk li.await:first-child path.f {
+  opacity: 0;
+  transform: scale(0.5);
+  transition: none;
+}
+#sk li > .lit {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 38%, rgb(255 255 255/0.42), rgb(255 255 255/0.08) 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+.ty-end {
+  color: #fff;
+  text-align: center;
+}
+.nlgo .ty-end.nls {
+  inset: 0;
+  justify-content: flex-start;
+  align-items: center;
+  padding: calc(var(--lt) + var(--lh) + 20px) 24px 0;
+  color: #fff;
+}
+.ty-end :is(.t-a, .t-b) {
+  display: block;
+  white-space: nowrap;
+}
+.ty-end .t-a {
+  font-weight: var(--w-title);
+  font-size: clamp(53px, 18.6vw, 96px);
+  line-height: 1.5;
+}
+[lang='en'] .ty-end .t-a {
+  font-size: clamp(40px, 13vw, 74px);
+}
+.ty-end .t-b {
+  margin-top: 0.7em;
+  font-weight: var(--w-head);
+  font-size: clamp(22px, 6.2vw, 30px);
+  line-height: 1.6;
+}
+[lang='en'] .ty-end .t-b {
+  line-height: 1.4;
+}
+.ty-end .t-b > span {
+  display: inline-block;
+}
+.cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  min-height: 50px;
+  margin-top: 18px;
+  padding: 0 34px;
+  overflow: hidden;
+  border: 1px solid #fff;
+  border-radius: 17px;
+  background: rgb(8 9 11/0.55);
+  color: #fff;
+  font-weight: var(--w-head);
+  font-size: 17px;
+  line-height: 1.6;
+}
+.cta::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: #fff;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.cta span {
+  position: relative;
+}
+.cta:active {
+  color: #0e0e10;
+}
+.cta:active::before {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .cta:hover {
+    color: #0e0e10;
+  }
+  .cta:hover::before {
+    opacity: 1;
+  }
+}
+.cta:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+.nlgo .ty-end :is(.t-a, .t-b > span, .cta) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.nlgo .ty-end.a-play :is(.t-a, .t-b > span, .cta) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.35s var(--w),
+    transform 0.35s var(--e) var(--w);
+}
+.ty-end .t-a {
+  --w: 0.25s;
+}
+.ty-end .t-b > span {
+  --w: 0.33s;
+}
+.ty-end .t-b > span + span {
+  --w: 0.4s;
+}
+.ty-end .cta {
+  --w: 0.48s;
+}
+@media (min-width: 861px) and (min-aspect-ratio: 6/5), (max-height: 500px) and (orientation: landscape) {
+  .lvs {
+    --lt: calc(76px + 1svh);
+    --lh: 31svh;
+  }
+  .nlgo .ty-end.nls {
+    padding-top: calc(var(--lt) + var(--lh));
+  }
+  .ty-end .t-a {
+    font-size: min(14vw, 23svh, 274px);
+    line-height: 1.4;
+  }
+  [lang='en'] .ty-end .t-a {
+    font-size: min(10.5vw, 17.4svh, 206px);
+  }
+  .ty-end .t-b {
+    margin-top: 0.75em;
+    font-size: min(2.7vw, 4.4svh, 50px);
+  }
+  .cta {
+    margin-top: min(2svh, 22px);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .lvs {
+    --lt: 44px;
+    --lh: 24svh;
+  }
+  .ty-end .t-b {
+    margin-top: 0.5em;
+    font-size: 19px;
+  }
+  .cta {
+    min-height: 44px;
+    margin-top: 6px;
+  }
+}
+/* بدون حركة: الأعمال ثابتة ورا الشعار والكلام */
+.ty-end:not(.nlgo *) {
+  --lt: 36px;
+  --lh: 220px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding: calc(var(--lt) + var(--lh) + 20px) 16px 36px;
+}
+.ty-end:not(.nlgo *) .gate {
+  z-index: 1;
+}
+.nls > .abv-end {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  height: auto;
+  margin: 0;
+}
+[lang] .ty-end:not(.nlgo *) .t-a {
+  font-size: clamp(38px, min(13vw, 6.6vw + 20px), 92px);
+}
+[lang='en'] .ty-end:not(.nlgo *) .t-a {
+  font-size: clamp(38px, min(13vw, 6.6vw + 20px), 74px);
 }

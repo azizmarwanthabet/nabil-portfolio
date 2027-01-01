@@ -67,9 +67,13 @@ const SHOW = (() => {
     D = [], // طول الوقفات داخله
     K = [], // عدد الوقفات
     ST = [], // كل الوقفات بالترتيب: كل مشروع، والتصاميم اللي داخله
-    arr = null, // سهم السابق وسهم التالي
+    arr = null, // شريط التنقل المشترك (HINT.dock)
+    parts = 0, // كم لون فيه
     aim = 0, // الوقفة اللي طلبها آخر سهم، ومتى
     aimT = -1e9,
+    hand = false, // آخر تمرير من يد الزائر، مش من الأسهم
+    alone = 0, // كم عمل نزله الزائر لحاله
+    low_ = 0, // المساحة المحجوزة لشريط التنقل من تحت
     wn = 'book',
     Wd = null,
     ss_ = null,
@@ -116,8 +120,8 @@ const SHOW = (() => {
       room = under ? T.w : Math.min(T.w, 340),
       mh = under ? 12 + 56 + (sub ? Math.ceil((sw * 1.04) / room) * sf * 1.55 + 12 : 0) + (nw ? 44 : 0) : 0,
       W = under ? T.w : T.w - VW * 0.03 - Math.min(340, Math.max(sw + 2, bw)),
-      ws = words.map((x) => wide(x, '900 100px') / 100 - x.length * tight),
-      sp = wide(' ', '900 100px') / 100 - tight;
+      ws = words.map((x) => wide(x, '700 100px') / 100 - x.length * tight),
+      sp = wide(' ', '700 100px') / 100 - tight;
     let fs = Math.min(m ? 84 : max, VW * 0.2);
     for (; fs > 26; fs *= 0.97) {
       let n = 1,
@@ -162,19 +166,22 @@ const SHOW = (() => {
     const m = phone(),
       pad = Math.max(16, VW * 0.044),
       low = H < 500,
+      // شريط التنقل السفلي ما يغطي العنوان ولا زره ولا التصميم: المشهد يرتفع عنه بالقدر الناقص بس
+      up = low_ && Math.max(0, m ? low_ - 20 - H * 0.03 : low_ - H * 0.01),
+      foot = low_ && Math.max(0, low_ - 34),
       v = m ? 0 : low ? 1 : Wd ? Wd.T : i % 3, // مكان العنوان: تحت، جنب، فوق
       T = m
-        ? { l: pad, t: Wd?.stack ? 84 : H * 0.7, w: VW - 2 * pad, h: H * (Wd?.stack ? 0.24 : 0.27) }
+        ? { l: pad, t: Wd?.stack ? 84 : H * 0.7 - up, w: VW - 2 * pad, h: H * (Wd?.stack ? 0.24 : 0.27) }
         : v == 1
-          ? { l: ar() ? VW - pad - VW * 0.28 : pad, t: 84, w: VW * 0.28, h: H - 84 - 40 }
+          ? { l: ar() ? VW - pad - VW * 0.28 : pad, t: 84, w: VW * 0.28, h: H - 84 - (low_ && VW < 980 ? low_ : 40) }
           : Wd?.stack
             ? { l: ar() ? VW * 0.36 : pad, t: 96, w: VW * 0.64 - pad, h: H * 0.3 }
-            : { l: pad, t: v ? 84 : H * 0.755, w: VW - 2 * pad, h: H * 0.21 },
+            : { l: pad, t: v ? 84 : H * 0.755 - up, w: VW - 2 * pad, h: H * 0.21 },
       A = m
-        ? { x: 14, y: 74, w: VW - 28, h: H * 0.68 - 74 }
+        ? { x: 14, y: 74, w: VW - 28, h: H * 0.68 - 74 - up }
         : v == 1
-          ? { x: ar() ? pad : pad + VW * 0.31, y: 78, w: VW - 2 * pad - VW * 0.31, h: H - 78 - 34 }
-          : { x: pad, y: v ? 84 + H * 0.235 : 78, w: VW - 2 * pad, h: v ? H - (84 + H * 0.235) - 34 : H * 0.73 - 78 };
+          ? { x: ar() ? pad : pad + VW * 0.31, y: 78, w: VW - 2 * pad - VW * 0.31, h: H - 78 - 34 - foot }
+          : { x: pad, y: v ? 84 + H * 0.235 : 78, w: VW - 2 * pad, h: v ? H - (84 + H * 0.235) - 34 - foot : H * 0.73 - 78 - up };
     const n = front.length,
       wide = front.reduce((a, q) => a + q.ar, 0) / n > 1.5,
       set = PLACE[m ? (o.k == 'board' && n == 4 ? 'mboard' : 'm' + n) : o.k == 'board' && n == 4 ? 'board' : o.k == 'strip' && n == 5 && !wide ? 'strip' : wide && n == 4 ? 'wide' : n] || PLACE[1],
@@ -409,7 +416,7 @@ const SHOW = (() => {
       // قياس الكلام في خطوة، وبناء المشهد في اللي بعدها
       if (!Sc[i] && !W[i].fit) {
         W[i].fit = 1;
-        for (const x of tr(...W[i].n).split(/\s+/)) wide(x, '900 100px');
+        for (const x of tr(...W[i].n).split(/\s+/)) wide(x, '700 100px');
         ahead();
         return;
       }
@@ -435,6 +442,7 @@ const SHOW = (() => {
       PG.querySelector('.pb')?.style.setProperty('--shi', ic < 0 ? 'var(--c)' : CASES.paint(CASES.look(W[c]).bg).split('--ci:')[1] || '#fff');
     }
     if (c != now) {
+      if (hand && now >= 0 && c > now && (alone += c - now) >= 3) HINT.past();
       now = c;
       view.querySelectorAll('.sh-n button').forEach((b, i) => (i == c ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
       view.style.cssText = `height:${H}px;${CASES.paint(CASES.look(W[c]).bg)}`;
@@ -443,13 +451,15 @@ const SHOW = (() => {
   const boxY = () => top0 - (gl ? gl.y : sy);
   const paintAll = () => {
     // شريط القسم يصير شفاف فوق المشاهد
-    const on = boxY() + box.h - H > 50;
+    const on = boxY() + box.h - H > 50,
+      // الفهرس يصعد من تحت بعد آخر وقفة، والشريط يترك له مكانه
+      stage = boxY() + box.h - H > H - 60;
     near();
     // رسمة الافتتاحية تطفو وهي ساكنة قدام الزائر بس
     const away = p > START + 0.004;
     if (hr && hr.off !== away) hr.classList.toggle('off', (hr.off = away));
     if (on != box.on) box.classList.toggle('sh-top', (box.on = on));
-    arrows(on && p >= -0.62 && ST.length > 1);
+    arrows(stage && p >= -0.3 && ST.length > 1);
     for (const s of Sc) if (s) draw(s);
     // افتتاحية القسم تتراجع بعمق والمشروع الأول يدخل فوقها
     if (hr) {
@@ -487,6 +497,7 @@ const SHOW = (() => {
   };
   // قفزة بعيدة: المشروع الحالي يفتح مباشرة على المطلوب، بدون المرور على اللي بينهم
   const jump = (j) => {
+    hand = false;
     if (gl) stop();
     const c = Math.max(0, Math.round(p)),
       s = Sc[c];
@@ -506,6 +517,18 @@ const SHOW = (() => {
     }
     glide(at(j), 4);
   };
+  // «شوف الأعمال»: سحبة وحدة لأول عمل، ومع «تقليل الحركة» على طول
+  const first = () => {
+    if (!box?.isConnected) return;
+    hand = false;
+    if (gl) stop();
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) return glide(at(0), 9);
+    PG.scrollTo({ top: at(0), behavior: 'instant' });
+    read();
+    set(tq);
+    v = 0;
+    paintAll();
+  };
   // ===== السابق والتالي: على نفس الوقفات ونفس الحركة حق السحب =====
   const NEAR = HOLD + 0.02,
     here = () => {
@@ -513,6 +536,7 @@ const SHOW = (() => {
       return ST.find((s) => Math.abs(s - x) < NEAR) ?? x;
     },
     hop = (d) => {
+      hand = false;
       off();
       // ضغطات متتابعة: كل ضغطة تصميم، حتى لو الحركة ما خلصت
       const x = performance.now() - aimT < 900 ? ST[aim] : here(),
@@ -522,16 +546,23 @@ const SHOW = (() => {
       aimT = performance.now();
       glide(top0 + ST[i] * L);
     },
+    // ضغطة على لون: لأول وقفة في مشروعه أو جزئه
+    tap = (k) => {
+      aimT = -1e9;
+      if (N > 1) return jump(k);
+      hand = false;
+      off();
+      glide(top0 + ST[Math.ceil((k * ST.length) / parts)] * L);
+    },
     // تظهر مع التصاميم بس، والسهم يبهت عند أول تصميم وآخر تصميم
     arrows = (show) => {
       if (!arr) return;
-      if (arr.on !== show) arr.classList.toggle('on', (arr.on = show));
+      arr.show(show);
       if (!show) return;
-      const x = here();
-      [x <= ST[0] + 0.01, x >= ST.at(-1) - 0.01].forEach((o, k) => {
-        const b = arr.children[k];
-        if (b.o !== o) b.setAttribute('aria-disabled', (b.o = o));
-      });
+      const x = here(),
+        k = N > 1 ? Math.min(N - 1, Math.max(0, Math.round(p))) : ST.reduce((b, s, i) => (Math.abs(s - q) < Math.abs(ST[b] - q) ? i : b), 0);
+      arr.at(N > 1 ? k : Math.floor((k * parts) / ST.length));
+      arr.ends(x <= ST[0] + 0.01, x >= ST.at(-1) - 0.01);
     };
   const frame = (t) => {
     raf = 0;
@@ -634,12 +665,13 @@ const SHOW = (() => {
       },
       { passive: true },
     );
-  for (const n of ['wheel', 'touchmove']) PG.addEventListener(n, () => (aimT = -1e9), { passive: true });
+  for (const n of ['wheel', 'touchmove']) PG.addEventListener(n, () => ((aimT = -1e9), (hand = true)), { passive: true });
   // الزائر دائماً أهم من الحركة: أي لفة أو مفتاح يوقف الانتقال فوراً
   for (const n of ['wheel', 'keydown'])
     PG.addEventListener(
       n,
-      () => {
+      (e) => {
+        if (/^(Arrow(Up|Down)|Page|Home|End| )/.test(e.key) && !e.target.closest('button')) hand = true;
         if (!gl || !box?.isConnected) return;
         stop();
         read();
@@ -658,6 +690,7 @@ const SHOW = (() => {
     D.reduce((u, d) => (U.push(u), u + d + 1), 1);
     ST = U.flatMap((u, i) => Array.from({ length: K[i] + 1 }, (_, k) => u + (K[i] ? (D[i] * k) / K[i] : 0)));
     aimT = -1e9;
+    low_ = arr && ST.length > 1 ? parseFloat(getComputedStyle(arr.e).bottom) + 64 + 8 : 0;
     end = U[N - 1] + D[N - 1] + H / L;
     PG.style.setProperty('--H', H + 'px');
     box.h = end * L + H;
@@ -717,27 +750,37 @@ const SHOW = (() => {
     v = 0;
     gl = null;
     jobs = 0;
+    hand = false;
+    alone = 0;
     wn = WORLDS.name(ID[i] < 0 ? '' : PGS[i][0]);
     ss_ = view.querySelector('.sh-ss');
     hr = root.querySelector('.hr');
     if (hr) (hr.M = hr.querySelector('.mo')), (hr.A = hr.querySelector('.art')), (hr.X = hr.querySelector('.hx'));
-    root.querySelector('.cue')?.addEventListener('click', () => jump(0));
-    arr = document.createElement('div');
-    arr.className = 'sh-ar';
-    arr.setAttribute('role', 'group');
-    arr.setAttribute('aria-label', tr('التنقل بين التصاميم', 'Browse the designs'));
-    arr.innerHTML = [tr('التصميم السابق', 'Previous design'), tr('التصميم التالي', 'Next design')].map((t) => `<button type="button" aria-label="${t}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.500 3.500 12 9l-5.500 5.500"/></svg></button>`).join('');
-    [...arr.children].forEach((b, k) => (b.onclick = () => hop(k ? 1 : -1)));
-    root.querySelector('.pb')?.lastElementChild.before(arr);
+    root.querySelector('.cue')?.addEventListener('click', first);
+    // قسم فيه مشاريع: لون لكل مشروع. وقسم كله مجموعة وحدة: لون لكل جزء منها (PARTS في looks.js)
+    const P = CASES.pieces(W[0]).length,
+      C = PARTS[/pf\d{3}/.exec(W[0].im[0])?.[0]] || Array(P > 8 ? Math.min(8, Math.ceil(P / 2)) : P).fill(CASES.look(W[0]).bg);
+    box.insertAdjacentHTML(
+      'beforeend',
+      HINT.dock({
+        label: tr('التنقل بين التصاميم', 'Browse the designs'),
+        prev: tr('التصميم السابق', 'Previous design'),
+        next: tr('التصميم التالي', 'Next design'),
+        parts: N > 1 ? tr('المشاريع', 'Projects') : tr('أجزاء المجموعة', 'Parts of the collection'),
+        L: N > 1 ? W.map((w) => [HINT.line(CASES.look(w).bg), CASES.esc(tr(...w.n))]) : C.map((c, k) => [HINT.line(c), `${tr('الجزء', 'Part')} ${k + 1}`]),
+      }),
+    );
+    parts = N > 1 ? N : C.length;
+    arr = HINT.run(box, hop, tap);
     fam = getComputedStyle(PG).fontFamily;
     size();
     const me = box;
-    document.fonts?.load('900 100px Alx', 'أA').then((f) => {
+    document.fonts?.load(`700 100px ${FONT}`, 'أA').then((f) => {
       if (f.length && !me.fit) seenW.clear();
       if (f.length && me.isConnected && box == me && !me.fit) size();
       me.fit = true;
     });
-    me.fit = document.fonts?.check('900 100px Alx', 'أA');
+    me.fit = document.fonts?.check(`700 100px ${FONT}`, 'أA');
     warm();
     view.addEventListener(
       'load',
@@ -886,5 +929,5 @@ const SHOW = (() => {
     const m = /^([sn])(\d+)(?:\+(.*))?$/.exec(f);
     return !m ? +f : m[2] >= N ? null : U[m[2]] + (m[1] == 'n' ? D[m[2]] : 0) + (+m[3] || 0);
   };
-  return { on, html, mount, rects, back, mark, at: at_ };
+  return { on, html, mount, first, rects, back, mark, spring, at: at_ };
 })();

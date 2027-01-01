@@ -1,7 +1,7 @@
 // رحلة الصفحة الرئيسية: الانتقال البعيد ستارة بحافة منحنية، وجمل نبيل تتحرك مع التمرير، وورقة المهارات ترتفع عن التواصل مثل ستارة
 const VEIL = (() => {
   const E = WORLDS.E,
-    col = { cover: '#17181d', deep: '#050608', summary: '#0c0d10', skills: '#e1e1e1', end: '#0c0d10' };
+    col = Object.fromEntries(SECTIONS.map((s) => [s.id, s.veil]));
   let v = null,
     run = 0;
   // حافة الستارة: منحنى بيزير يستوي لما توصل. y ارتفاعها، و k تقدمها
@@ -18,7 +18,7 @@ const VEIL = (() => {
       document.body.append(v);
     }
     // من داخل عارض الأعمال الستارة تطلع فوقه
-    v.style.zIndex = $('pg').hidden ? '' : 99;
+    v.style.zIndex = $('pg').hidden && $('cs').hidden ? '' : 99;
     v.style.background = col[id] || '#0c0d10';
     v.style.clipPath = 'path("M0 0Z")';
     v.style.display = 'block';

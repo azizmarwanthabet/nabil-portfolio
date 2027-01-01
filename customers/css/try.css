@@ -30,7 +30,7 @@
 }
 #sk.deck li h3 {
   font-size: 29px;
-  font-weight: 800;
+  font-weight: var(--w-title);
 }
 #sk.deck li > svg:not(.go3) {
   height: auto;
@@ -61,7 +61,7 @@
   border-radius: 17px;
   background: #141518;
   color: #f1f1f1;
-  font-weight: 600;
+  font-weight: var(--w-head);
   font-size: 16px;
 }
 #dkb #dkp,
@@ -80,7 +80,7 @@
 #dkn {
   min-width: 74px;
   text-align: center;
-  font-weight: 700;
+  font-weight: var(--w-label);
   font-size: 18px;
   direction: ltr;
 }

@@ -29,7 +29,7 @@
   transition: rotate 0.8s var(--e), scale 0.8s var(--e);
 }
 .ak h3 {
-  font-weight: 900;
+  font-weight: var(--w-title);
   font-size: clamp(30px, 4vw, 66px);
   line-height: 1.35;
   text-wrap: balance;
@@ -39,6 +39,7 @@
   letter-spacing: -0.02em;
 }
 .ak p {
+  font-weight: var(--w-body);
   max-width: 36ch;
   margin-top: 14px;
   font-size: clamp(17px, 1.4vw, 21px);
@@ -60,7 +61,7 @@
   background-size: 220% 100%;
   color: #111113;
   font-size: 19px;
-  font-weight: 700;
+  font-weight: var(--w-head);
   transition: background-position 0.8s var(--e), scale 0.3s var(--e);
 }
 #cs .ak-b svg {
@@ -106,67 +107,9 @@
     transform: translateY(60px);
   }
 }
-/* ===== شريط التنقل بين الأعمال: مكانه محجوز تحت، فما يغطي أي تصميم ===== */
-.cs-nv {
-  position: sticky;
-  bottom: 0;
-  z-index: 4;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 12px;
-  padding: 8px var(--g) calc(8px + env(safe-area-inset-bottom, 0px));
-  background: #111113;
-  color: #f1f1f1;
-  box-shadow: 0 -1px 0 rgb(255 255 255/0.2);
-}
-#cs .cs-nv button {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 56px;
-  min-height: 56px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 16px;
-  font-weight: 600;
-  text-align: start;
-}
-#cs .cs-nv .cs-no {
-  justify-self: end;
-  flex-direction: row-reverse;
-  text-align: end;
-}
-.cs-nv button > i {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 17px;
-  background: linear-gradient(150deg, #fbfbfc, #b2b4bc);
-  color: #111113;
-  transition: scale 0.3s var(--e);
-}
-.cs-nv button > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cs-nv output {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-#cs :is(.cs-nv, .cs-z) button:active > i,
 #cs .cs-z :is(.cs-zp, .cs-zn):active {
   scale: 0.92;
 }
-[dir='rtl'] .cs-po svg,
-[dir='ltr'] .cs-no svg {
-  transform: scaleX(-1);
-}
-#cs .cs-nv svg,
 #cs .cs-z :is(.cs-zp, .cs-zn) svg {
   width: 24px;
 }
@@ -209,7 +152,7 @@
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   translate: -50% 0;
   line-height: 60px;
-  font-weight: 700;
+  font-weight: var(--w-label);
   font-variant-numeric: tabular-nums;
 }
 #cs .cs-z .cs-za {
@@ -219,7 +162,7 @@
   border: 0;
   background: linear-gradient(120deg, #fff, #c6c8cf);
   color: #111113;
-  font-weight: 700;
+  font-weight: var(--w-head);
 }
 #cs .cs-z .cs-zt {
   inset-inline: calc(var(--g) + 62px) auto;
@@ -287,7 +230,7 @@
 #ask b {
   display: block;
   font-size: 19px;
-  font-weight: 800;
+  font-weight: var(--w-head);
   line-height: 1.4;
 }
 #ask button {
@@ -325,21 +268,5 @@
   #cs .ak-b {
     padding: 0 22px;
     font-size: 18px;
-  }
-  .cs-nv button > span {
-    display: none;
-  }
-  #cs .cs-nv button > i {
-    width: 72px;
-  }
-}
-@media (max-height: 500px) and (orientation: landscape) {
-  .cs-nv {
-    padding-block: 4px;
-  }
-  #cs .cs-nv button,
-  .cs-nv button > i {
-    min-height: 48px;
-    height: 48px;
   }
 }

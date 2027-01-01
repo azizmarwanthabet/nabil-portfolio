@@ -1,0 +1,313 @@
+/* تلميح السحب، وشريط التنقل السفلي بين الأعمال. المنطق في js/hint.js */
+#hint {
+  position: fixed;
+  z-index: 96;
+  left: 50%;
+  bottom: 14px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  translate: -50% 0;
+  color: #f2efe9;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s, visibility 0s 0.18s;
+}
+#hint.h-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s;
+}
+/* المسار كامل محجوز: سهمين ومسافة طلوعهم */
+#hint > i {
+  position: relative;
+  display: block;
+  width: 28px;
+  height: 54px;
+}
+#hint.h-dn > i {
+  rotate: 180deg;
+}
+#hint svg {
+  position: absolute;
+  left: 0;
+  bottom: 11px;
+  width: 28px;
+  height: 13px;
+  overflow: visible;
+  opacity: 0;
+  filter: drop-shadow(0 0 1px rgb(0 0 0/0.6)) drop-shadow(0 0 5px rgb(0 0 0/0.55));
+}
+#hint svg + svg {
+  bottom: 0;
+}
+#hint path,
+.wbar-n path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#hint.h-go svg {
+  animation: rise 1.9s linear infinite both;
+}
+#hint.h-go svg + svg {
+  animation-delay: 0.2s;
+}
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: none;
+    animation-timing-function: cubic-bezier(.3,.5,.5,1);
+  }
+  35% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+}
+#hint b {
+  display: none;
+  font-size: 13px;
+  font-weight: var(--w-label);
+  line-height: 1.5;
+  white-space: nowrap;
+  text-shadow: 0 0 2px #000, 0 0 4px rgb(0 0 0/0.8), 0 0 12px rgb(0 0 0/0.7);
+}
+/* فوق الورق (من أنا والمهارات): غامق وحوله هالة فاتحة، فيبان على الورق وعلى جاكيت نبيل */
+#hint.h-ink {
+  color: #0d0e11;
+}
+#hint.h-ink svg {
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #fff);
+}
+#hint.h-ink b {
+  text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 10px #fff;
+}
+#hint.h-tx b {
+  display: block;
+}
+/* ===== الشريط ===== */
+.wbar {
+  z-index: 6;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100% - 28px, 340px);
+  height: 56px;
+  padding: 0 4px;
+  border: 1px solid rgb(255 255 255/0.2);
+  border-radius: 28px;
+  background: rgb(14 14 16/0.88);
+  color: #f2efe9;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .wbar {
+    width: calc(100% - 28px);
+  }
+}
+:is(#pg, #cs, .ugh) .wbar button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f2efe9;
+  color: #0e0e10;
+  touch-action: manipulation;
+  transition: scale 0.3s var(--e), opacity 0.3s;
+}
+:is(#pg, #cs, .ugh) .wbar button svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* السابق عكس اتجاه القراءة، والتالي معها */
+[dir='ltr'] > .wbar button:first-child svg,
+[dir='rtl'] > .wbar button:last-child svg {
+  transform: scaleX(-1);
+}
+:is(#pg, #cs, .ugh) .wbar button:focus-visible {
+  outline: 2px solid #f2efe9;
+  outline-offset: 2px;
+}
+.wbar [aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+.wbar button:not([aria-disabled='true']):active {
+  scale: 0.92;
+}
+@media (hover: hover) {
+  .wbar button:not([aria-disabled='true']):hover {
+    scale: 1.05;
+  }
+}
+.wbar-n {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+}
+.wbar-n output {
+  font-size: 16px;
+  font-weight: var(--w-label);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.wbar-n > i {
+  display: block;
+  height: 14px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wbar-n > i {
+    rotate: 180deg;
+  }
+}
+#cs .wbar-n svg,
+.wbar-n svg {
+  display: block;
+  width: 16px;
+  height: 14px;
+}
+.wbar.on .wbar-n svg,
+.cs-nv .wbar-n svg {
+  animation: rise-s 1.9s ease-in-out infinite both;
+}
+@keyframes rise-s {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+/* داخل القسم: يطلع مع التصاميم بس */
+.sh-ar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  margin: 0 auto;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.4s, transform 0.5s var(--e), visibility 0s 0.4s;
+}
+.sh-ar.on {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+/* ===== شريط الأقسام (HINT.dock): واحد لكل الأقسام. فوق الرقم خط لكل مشروع أو مجموعة بلونها، وكلها تدخل في نفس مقاس الشريط ===== */
+/* الغلاف يغطي القسم والشريط sticky داخله: السحب فوقه يمرر الصفحة عادي */
+.dock-w {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 14px;
+  pointer-events: none;
+}
+.dock {
+  position: sticky;
+  flex: none;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 32px;
+}
+.dock.on {
+  pointer-events: auto;
+}
+[dir='ltr'] .dock > button:first-child svg,
+[dir='rtl'] .dock > button:last-child svg {
+  transform: scaleX(-1);
+}
+.dock .wbar-n {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  align-content: end;
+  padding-bottom: 6px;
+}
+.dock-n {
+  position: absolute;
+  inset: 0 4px;
+  display: flex;
+}
+:is(#pg, .ugh) .dock .dock-n button {
+  flex: 1 1 0;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+  padding: 9px var(--dp, 3px) 0;
+  border-radius: 10px;
+  background: none;
+}
+.dock-n button:is(:hover, :active) {
+  scale: none !important;
+}
+.dock-n i {
+  width: calc(var(--n) * 100%);
+  height: 4px;
+  border-radius: 3px;
+  background: var(--g);
+  opacity: 0.65;
+  transition: opacity 0.3s, box-shadow 0.3s;
+}
+.dock-n [aria-current] i {
+  opacity: 1;
+  box-shadow: 0 0 0 1px var(--g);
+}
+/* داخل المشروع: مكانه محجوز آخر الصفحة، فما يغطي نهايتها */
+.cs-nv {
+  position: sticky;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  margin: 14px auto calc(14px + env(safe-area-inset-bottom, 0px));
+}
+.cs-last .cs-nv .wbar-n svg {
+  animation: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #hint.h-go svg,
+  .wbar.on .wbar-n svg,
+  .cs-nv .wbar-n svg {
+    animation: none;
+  }
+  #hint svg {
+    opacity: 1;
+    transform: translateY(-14px);
+  }
+  .dock-n i {
+    transition: none;
+  }
+}

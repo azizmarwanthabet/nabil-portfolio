@@ -14,12 +14,12 @@
     const u = {
       wa: `https://wa.me/${ME.wa}?text=${encodeURIComponent(tr(...SITE.msg))}`,
       tel: tl && 'tel:+' + tl,
-      fb: ME.fb && 'https://www.facebook.com/' + ME.fb,
+      fb: SOCIAL.fb(),
       tt: ME.tt && 'https://www.tiktok.com/@' + ME.tt,
       be: ME.be && 'https://www.behance.net/' + ME.be,
       tg: ME.tg && 'https://t.me/' + ME.tg,
-      ig: ME.ig && 'https://www.instagram.com/' + ME.ig,
-      x: ME.x && 'https://x.com/' + ME.x,
+      ig: SOCIAL.ig(),
+      x: SOCIAL.x(),
       mail: ME.mail && 'mailto:' + ME.mail,
     };
     for (const a of U.querySelectorAll('a')) {

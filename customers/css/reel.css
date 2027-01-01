@@ -1,0 +1,327 @@
+/* قسم الفيديو: مسرح غامق فيه المشغل وشريط الفيلم، وفوقه لوحة الحركة. المنطق في js/reel.js */
+.rl {
+  position: relative;
+  background: #0e0e10;
+  color: #f4efe4;
+  padding-bottom: clamp(56px, 8vw, 120px);
+}
+.rl [hidden] {
+  display: none;
+}
+/* شريط القسم من فوق وهو على الخلفية الغامقة */
+#pg.rl-dk .pb {
+  background: linear-gradient(#0e0e10 62%, transparent);
+  color: #f4efe4;
+}
+#pg.rl-dk .pb button {
+  background: #f4efe4 !important;
+  color: #0e0e10 !important;
+}
+/* --ph أعلى ارتفاع للمشغل: الشاشة ناقص الشريط اللي فوق واللي تحت والاسم وشريط الفيلم والأزرار */
+.rl-s {
+  --ph: max(190px, 100vh - 372px);
+  --ph: max(190px, 100svh - 372px);
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: calc(76px + env(safe-area-inset-top, 0px)) 14px calc(84px + env(safe-area-inset-bottom, 0px));
+}
+.rl-c {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rl-ed {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  background: #0e0e10;
+}
+.rl :is(.rl-hd, .rl-sp, .rl-bar, .rl-er) {
+  box-sizing: border-box;
+  width: min(100%, max(520px, var(--ph) * var(--ar)));
+}
+.rl-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.rl-hd h3 {
+  font-weight: var(--w-head);
+  font-size: clamp(17px, 1.6vw, 23px);
+  line-height: 1.5;
+}
+.rl-hd p {
+  flex: none;
+  font-weight: var(--w-read);
+  font-size: 16px;
+}
+.rl-hd b {
+  font-weight: var(--w-head);
+}
+/* ===== المشغل: نسبة الفيديو الحقيقية ===== */
+.rl-fr {
+  position: relative;
+  aspect-ratio: var(--ar);
+  width: min(100%, var(--ph) * var(--ar));
+}
+.rl-fr :is(video, .rl-cv, .rl-tap, .rl-e) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rl-fr :is(video, .rl-cv) {
+  object-fit: contain;
+}
+.rl-tap {
+  display: grid;
+  place-items: center;
+}
+.rl-tap span {
+  display: grid;
+  place-items: center;
+  width: clamp(64px, 7vw, 88px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(14 14 16/0.8);
+  color: #f4efe4;
+  transition: opacity 0.2s;
+}
+.rl-tap svg {
+  width: 46%;
+}
+.rl:is(.rl-go, .rl-dr) .rl-tap span,
+.rl-tap:has(+ .rl-e:not([hidden])) span {
+  opacity: 0;
+}
+.rl-e {
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+  gap: 10px;
+  pointer-events: none;
+}
+#pg .rl-e button {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: 16px;
+  background: #0e0e10;
+  color: #f4efe4;
+  font-weight: var(--w-head);
+}
+#pg .rl-e .rl-nx {
+  background: #f4efe4;
+  color: #0e0e10;
+  box-shadow: 0 0 0 1px #0e0e10;
+}
+.rl-e svg {
+  width: 22px;
+}
+/* الفيديو ينتظر النت */
+.rl-wt .rl-fr::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #f4efe4;
+}
+.rl svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rl .fl {
+  fill: currentColor;
+  stroke: none;
+}
+/* ===== شريط الفيلم = وقت الفيديو. ثقوبه بنفس مقاس لوحة الحركة (HOLE = 10) ===== */
+.rl-sp {
+  --h: linear-gradient(90deg, #0000 25%, #f4efe4 0 75%, #0000 0);
+  position: relative;
+  padding: 10px 0;
+  background: var(--h) 0 3px / var(--p) 4px repeat-x, var(--h) 0 calc(100% - 3px) / var(--p) 4px repeat-x, #1b1b1e;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.rl-st {
+  display: flex;
+  height: var(--ch);
+  pointer-events: none;
+}
+.rl-st i {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 calc(var(--p) * 0.06);
+}
+.rl-st img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rl-ph {
+  position: absolute;
+  left: -1.5px;
+  top: -5px;
+  bottom: -5px;
+  width: 3px;
+  background: #f4efe4;
+  box-shadow: 0 0 0 1.5px #0e0e10;
+  pointer-events: none;
+}
+/* ===== الأزرار ===== */
+.rl-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rl-bar button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  height: 48px;
+}
+.rl-bar svg {
+  flex: none;
+  width: 26px;
+}
+#pg .rl-mu {
+  padding: 0 14px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgb(244 239 228/0.5);
+  font-size: 16px;
+  font-weight: var(--w-head);
+  white-space: nowrap;
+}
+.rl-t {
+  flex: 1;
+  font-size: 16px;
+  font-weight: var(--w-read);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rl-t b {
+  font-weight: var(--w-head);
+}
+.rl-er {
+  font-weight: var(--w-read);
+  text-align: center;
+}
+/* ===== وقت الحركة: اللوحة بس ===== */
+.rl-hd,
+.rl-sp,
+.rl-bar {
+  transition: opacity 0.35s;
+}
+.rl-mv :is(.rl-hd, .rl-ed) {
+  visibility: hidden;
+}
+.rl-mv :is(.rl-hd, .rl-bar, .rl-ph) {
+  opacity: 0;
+}
+.rl-mv .rl-s {
+  cursor: pointer;
+}
+#pg .rl-sk {
+  position: absolute;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  translate: -50% 0;
+  min-width: 88px;
+  min-height: 44px;
+  border-radius: 14px;
+  background: rgb(14 14 16/0.88);
+  font-weight: var(--w-head);
+}
+.rl:not(.rl-mv) .rl-sk {
+  display: none;
+}
+/* ===== ملء الشاشة ===== */
+.rl-ed:fullscreen {
+  --ph: calc(100vh - 160px);
+  justify-content: center;
+  padding: 8px max(12px, env(safe-area-inset-left, 0px));
+  box-sizing: border-box;
+}
+@media (max-height: 500px) {
+  .rl-ed:fullscreen {
+    --ph: calc(100vh - 76px);
+  }
+  .rl-ed:fullscreen .rl-sp {
+    display: none;
+  }
+}
+/* ===== الختام والروابط ===== */
+.rl-end {
+  padding: clamp(28px, 5vw, 70px) var(--g) 0;
+  text-align: center;
+}
+.rl-end h3 {
+  font-weight: var(--w-title);
+  font-size: clamp(32px, 4.6vw, 68px);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+[dir='ltr'] .rl-end h3 {
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.rl-end p {
+  margin: 14px auto 0;
+  max-width: 44ch;
+  font-weight: var(--w-body);
+  font-size: clamp(18px, 1.6vw, 23px);
+  line-height: 1.75;
+  text-wrap: balance;
+}
+.rl-so {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 28px;
+}
+.rl-so a {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 17px;
+  box-shadow: inset 0 0 0 1px rgb(244 239 228/0.55);
+  transition: background 0.2s, color 0.2s;
+}
+.rl-so a:is(:hover, :focus-visible) {
+  background: #f4efe4;
+  color: #0e0e10;
+}
+.rl-so svg {
+  width: 30px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl * {
+    transition: none !important;
+  }
+}

@@ -65,8 +65,9 @@ const WORLDS = (() => {
     // ===== الشعارات: أسطوانة تدور، الملون قدام ونسخته السوداء من ورا =====
     drum: {
       T: 0,
-      steps: () => 2,
-      len: 0.7,
+      // وقفة لكل لون في شريط التنقل (PARTS)، والطول نفسه
+      steps: () => 4,
+      len: 0.35,
       spin: true,
       front: (all) => all.filter((q) => !q.g),
       lay(F, c) {
@@ -76,19 +77,21 @@ const WORLDS = (() => {
           w = Math.min(((c.A.h / R) * 0.86) | 0, ((Math.PI * 2 * rad) / C) * 0.84, c.cap(F[0]));
         return F.map((q, k) => {
           const r = (k / C) | 0;
-          return { x: 0, y: c.A.y + c.A.h / 2 - c.H / 2 + (r - (R - 1) / 2) * (c.A.h / R), w, r, rad, a: ((k % C) + (r % 2) / 2) * (360 / C) };
+          return { part: Math.floor((k * 5) / F.length), x: 0, y: c.A.y + c.A.h / 2 - c.H / 2 + (r - (R - 1) / 2) * (c.A.h / R), w, r, rad, a: ((k % C) + (r % 2) / 2) * (360 / C) };
         });
       },
       draw(s, c, a) {
         cl(s.bg, a < 0.56 ? `path("${c.mark(E(a, 0, 0.56))}")` : '');
-        const go = (c.time * 0.0032 + s.t * 95 + c.cx * 7) % 360;
+        const go = (c.time * 0.0032 + s.t * 47.5 + c.cx * 7) % 360;
         for (const q of s.Q) {
           const e = E(a, 0.3 + q.r * 0.04, 0.86 + q.r * 0.04),
             d = q.r % 2 ? -1 : 1,
             g = ((q.a + d * (go - (1 - e) * 150)) * Math.PI) / 180,
             co = Math.cos(g),
-            R = q.rad * mix(1.9, 1, e);
-          put(q, Math.sin(g) * R, q.y + (1 - e) * c.H * (0.5 + q.r * 0.12), { free: true, z: (co - 1) * R, ry: (g * 180) / Math.PI, zi: Math.round(co * 8) + 20, on: e > 0 });
+            R = q.rad * mix(1.9, 1, e),
+            // شعارات الجزء الحالي أقرب شوي
+            up = E(1 - Math.abs(s.t - q.part)) * e * 46;
+          put(q, Math.sin(g) * R, q.y + (1 - e) * c.H * (0.5 + q.r * 0.12), { free: true, z: (co - 1) * R + up * co, ry: (g * 180) / Math.PI, zi: Math.round(co * 8) + 20, on: e > 0 });
         }
       },
     },
@@ -174,10 +177,10 @@ const WORLDS = (() => {
           const w = Math.min(c.VW, c.cap(F[0])),
             h = w / F[0].ar,
             top = 74,
-            sw = Math.min((c.VW - 48) / Math.max(1, n), (c.H * 0.67 - top - h - 20) * 1.02);
+            sw = Math.min((c.VW - 48) / Math.max(1, n), (c.A.y + c.A.h - c.H * 0.01 - top - h - 20) * 1.02);
           return F.map((q, k) => (k ? { x: ((k - 1 - (n - 1) / 2) * (c.VW - 28)) / n, y: top + h + 14 + sw / q.ar / 2 - c.H / 2 + (k % 2 ? 0 : 6), w: sw } : { x: 0, y: top + h / 2 - c.H / 2, w }));
         }
-        const h = Math.min(c.H * 0.755, (c.VW * 0.66) / F[0].ar, c.cap(F[0]) / F[0].ar),
+        const h = Math.min(c.T.t, (c.VW * 0.66) / F[0].ar, c.cap(F[0]) / F[0].ar),
           w = h * F[0].ar,
           free = c.VW - w,
           sh = Math.min((h - 84 - 2 * 18) / 3, free * 0.6);

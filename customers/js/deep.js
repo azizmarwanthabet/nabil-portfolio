@@ -481,9 +481,9 @@
       x.globalAlpha *= k;
       x.fillStyle = '#fff';
       x.textAlign = 'center';
-      x.font = '900 21px Alx,sans-serif';
+      x.font = `800 21px ${FONT}`;
       x.fillText(tr('نبيل', 'NABIL'), -34, -15 + (1 - k) * 8);
-      x.font = '600 7px Alx,sans-serif';
+      x.font = `400 7px ${FONT}`;
       x.fillText(tr(...SITE.say), -34, 0 + (1 - k) * 8);
     }
     if (n == 1) {
@@ -607,7 +607,7 @@
         w = ar() ? 0 : 15;
       x.textAlign = 'center';
       x.textBaseline = 'middle';
-      x.font = `900 ${ar() ? 34 : 23}px Alx,sans-serif`;
+      x.font = `800 ${ar() ? 34 : 23}px ${FONT}`;
       L.forEach((c, q) => {
         const v = t - 0.25 - q * 0.12;
         if (v < 0) return;
@@ -718,7 +718,7 @@
           x.drawImage(P.teal, 170, 0, 300, 400, 0, -40, 60, 80);
           x.fillStyle = '#fff';
           x.textAlign = 'center';
-          x.font = '900 13px Alx,sans-serif';
+          x.font = `800 13px ${FONT}`;
           x.fillText(tr('أفكار', 'IDEAS'), 30, 32);
         }
         x.restore();
@@ -908,7 +908,7 @@
       const f = ph ? 12 : 14,
         s = tr(...NM2[n]);
       x.globalAlpha = lb * op;
-      x.font = `700 ${f}px Alx,sans-serif`;
+      x.font = `700 ${f}px ${FONT}`;
       x.textAlign = 'center';
       x.textBaseline = 'middle';
       x.direction = ar() ? 'rtl' : 'ltr';
@@ -1171,7 +1171,7 @@
   };
   let nk = '',
     fok = 0;
-  document.fonts?.load('900 40px Alx', 'عمق').then(() => {
+  document.fonts?.load(`800 40px ${FONT}`, 'عمقA').then(() => {
     fok = 1;
     nk = '';
     kick();
@@ -1183,7 +1183,7 @@
     if (k == nk) return;
     nk = k;
     const wd = (t, f) => {
-        mc.font = `900 ${f}px Alx,sans-serif`;
+        mc.font = `800 ${f}px ${FONT}`;
         return mc.measureText(t).width;
       },
       row = (t, f, y, dx = 0) =>
@@ -1249,7 +1249,7 @@
         t.height = c.height = Math.ceil(H * q);
         c.width = Math.round(W * q);
         g.scale(q, q);
-        g.font = `900 ${F}px Alx,sans-serif`;
+        g.font = `800 ${F}px ${FONT}`;
         g.direction = 'ltr';
         g.textAlign = 'left';
         g.textBaseline = 'alphabetic';

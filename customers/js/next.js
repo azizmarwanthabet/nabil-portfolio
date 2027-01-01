@@ -40,7 +40,7 @@ const NEXT = (() => {
     NEW = ['خلص القسم، وخيال نبيل لسه ما خلص.', 'The section ends, the imagination does not.'];
   // الكلام جنب كرت القسم التالي. n: القسم التالي بالترتيب
   const html = (i, n) =>
-    `<div class="nxt${calm ? ' lit' : ''}"><h3>${tr(...(BYE[ID[i]] || NEW)).split(' ').map((w, k) => `<span class="nxt-w"><span style="--k:${k}">${w}</span></span>`).join(' ')}</h3>${n == i ? '' : `<p>${tr(...(HI[ID[n]] || [PGS[n][1], PGS[n][2]]))}</p>`}</div>`;
+    `<div class="nxt${calm ? ' lit' : ''}"><h3>${tr(...(BYE[ID[i]] || NEW)).split(' ').map((w, k) => `<span class="nxt-w"><span style="--k:${k}">${w}</span></span>`).join(' ')}</h3>${n == i ? '' : `<h4><p>${tr(...(HI[ID[n]] || [PGS[n][1], PGS[n][2]]))}</p></h4>`}</div>`;
   const PG = $('pg');
   let eye = null;
   const mount = () => {

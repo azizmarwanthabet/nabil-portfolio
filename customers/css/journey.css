@@ -35,7 +35,7 @@
 }
 #says b {
   flex: none;
-  font-weight: 900;
+  font-weight: var(--w-title);
   font-size: clamp(72px, 15.5vw, 270px);
   line-height: 1.32;
   transform-origin: 50% 85%;

@@ -9,7 +9,7 @@
   background: #111113;
   color: #fff;
   font-style: normal;
-  font-weight: 800;
+  font-weight: var(--w-head);
   font-size: 15px;
   line-height: 1.7;
 }
@@ -64,7 +64,7 @@
   display: block;
   margin-top: 12px;
   font-size: clamp(19px, 1.7vw, 25px);
-  font-weight: 800;
+  font-weight: var(--w-title);
   line-height: 1.45;
 }
 .wk > ul small {

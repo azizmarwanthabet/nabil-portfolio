@@ -76,9 +76,12 @@ const ln = [...$('dk').querySelectorAll('a')],
     $('pl').style.transform = `translateX(${a.offsetLeft + (on ? 0 : a.offsetWidth / 2)}px)`;
   };
 const spy = () => {
-  let k = -1;
+  // ترتيب الأزرار غير ترتيب الأقسام في الصفحة: المحدد آخر قسم وصله الزائر
+  let k = -1,
+    y = -Infinity;
   ln.forEach((a, n) => {
-    if (document.querySelector(a.hash).getBoundingClientRect().top < innerHeight * 0.45) k = n;
+    const t = document.querySelector(a.hash).getBoundingClientRect().top;
+    if (t < innerHeight * 0.45 && t > y) (k = n), (y = t);
   });
   ln.forEach((a, n) => {
     a.classList.toggle('on', n == k);
@@ -94,7 +97,10 @@ const lang = () => {
   spy();
 };
 $('lang').onclick = () => {
-  const l = ar() ? 'en' : 'ar';
+  const l = ar() ? 'en' : 'ar',
+    // طول الكلام يختلف بين اللغتين، فالقسم اللي قدام الزائر يبقى في مكانه
+    here = [...document.querySelectorAll('body > section,body > footer')].filter((e) => e.getBoundingClientRect().top < innerHeight * 0.45).pop(),
+    y = here?.getBoundingClientRect().top;
   R.lang = l;
   R.dir = l == 'ar' ? 'rtl' : 'ltr';
   try {
@@ -102,6 +108,7 @@ $('lang').onclick = () => {
   } catch (e) {}
   lang();
   dispatchEvent(new Event('lang'));
+  if (here && scrollY > 0) scrollBy({ top: here.getBoundingClientRect().top - y, behavior: 'instant' });
 };
 lang();
 

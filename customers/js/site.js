@@ -30,7 +30,7 @@ const SITE = (() => {
     // ===== المهارات: الترتيب والأسماء والإخفاء والجديدة =====
     const key = (s) => (/^s\d+$/.test(s.id) && BASE[+s.id.slice(1)] ? +s.id.slice(1) : -1),
       L = D.sk.filter((s) => s.on),
-      works = D.works.filter((w) => w.on && w.im && w.im.length).map((w) => ({ id: w.id, n: two(w.n), t: two(w.t), c: w.c, im: w.im, f: [+w.f?.[0] || 50, +w.f?.[1] || 50].map((v) => (v >= 0 && v <= 100 ? v : 50)), nw: !!w.nu && w.until >= day() }));
+      works = D.works.filter((w) => w.on && w.im && w.im.length).map((w) => ({ id: w.id, n: two(w.n), t: two(w.t), c: w.c, im: w.im, f: [+w.f?.[0] || 50, +w.f?.[1] || 50].map((v) => (v >= 0 && v <= 100 ? v : 50)), nw: !!w.nu && w.until >= day(), each: !!w.each }));
     S.length = PGS.length = ID.length = AR.length = 0;
     L.forEach((s, n) => {
       const b = key(s),
@@ -57,12 +57,12 @@ const SITE = (() => {
     out.neu = two(t.neu, out.neu);
     out.cnt = two(t.sk, out.cnt);
     out.say = two(t.say, out.say);
-    // أزرار التنقل الثلاثة (من أنا، مهارتي تواصل) أسماؤها ثابتة في index.html
+    // أزرار التنقل أسماؤها ثابتة في SECTIONS (core.js)
     $('tr').textContent = out.say[0];
     pair(q('#cover .go'), two(t.btn));
     pair(q('#new h3'), out.neu);
     pair(q('#new > p'), two(t.neuS));
-    pair(q('#skills h2'), out.cnt);
+    // عنوان المهارات رقم يعد من عدد الأقسام نفسها: js/count.js
     pair(q('#end h2'), two(t.con));
     // ===== الملخص =====
     const m = D.sum,
